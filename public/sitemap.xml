@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- الصفحة الرئيسية -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- سوق التجار -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/marketplace</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- المنتجات والعروض -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/products</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- قسم التخفيضات والعروض -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/deals</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- قسم العروض الحصرية -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/exclusive</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- حاسبة الأسعار والتكاليف -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/prices</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- طلب شراء جديد -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/new-order</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- تتبع الشحنات -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/track</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- سلة المشتريات -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/cart</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- بوابة التاجر -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/merchant</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- إضافة المتصفح -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/extension</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- من نحن -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/about</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- الشروط والأحكام -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/terms</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+
+  <!-- سياسة الخصوصية -->
+  <url>
+    <loc>https://alsouq-alshamel.vercel.app/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>
