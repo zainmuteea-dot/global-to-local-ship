@@ -727,7 +727,9 @@ export default function DashboardPage() {
                           >
                             <span className="flex items-center justify-between gap-2">
                               <span className="flex min-w-0 items-center gap-2">
-                                <span className="truncate font-black text-xs text-white">{notif.title}</span>
+                                <span className="truncate font-black text-xs text-white">
+                                  {notif.title}
+                                </span>
                                 <span
                                   className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black ${
                                     isRead
