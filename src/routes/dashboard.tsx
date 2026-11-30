@@ -385,7 +385,7 @@ export default function DashboardPage() {
     }
   };
 
-  // حفظ القراءة فعليًا في جدول notification_reads.
+  // حدّث الواجهة فورًا، ثم احفظ القراءة في قاعدة البيانات مع التراجع عند الفشل.
   const handleMarkAllAsRead = async () => {
     if (!userId) return;
     const unread = notifications.filter(
@@ -393,54 +393,58 @@ export default function DashboardPage() {
     );
     if (unread.length === 0) return;
 
+    const unreadIds = unread.map((notification) => notification.id);
+    setReadNotificationIds((current) => new Set([...current, ...unreadIds]));
+    setNotificationError(null);
+
     try {
       const { error } = await supabase.from("notification_reads").upsert(
         unread.map((notification) => ({ notification_id: notification.id, user_id: userId })),
         { onConflict: "notification_id,user_id" },
       );
-
-      if (error) {
-        console.error("تعذر حفظ قراءة الإشعارات:", error);
-        const details = [error.message, error.details, error.hint, error.code]
-          .filter(Boolean)
-          .join(" — ");
-        setNotificationError(
-          details ? `تعذر حفظ القراءة: ${details}` : "تعذر حفظ القراءة. حاول مرة أخرى.",
-        );
-        return;
-      }
-
+      if (error) throw error;
+    } catch (error) {
+      console.error("تعذر حفظ قراءة الإشعارات:", error);
       setReadNotificationIds((current) => {
         const next = new Set(current);
-        unread.forEach((notification) => next.add(notification.id));
+        unreadIds.forEach((id) => next.delete(id));
         return next;
       });
-      setNotificationError(null);
-    } catch (error) {
-      console.error("تعذر الاتصال لحفظ قراءة الإشعارات:", error);
-      setNotificationError(
-        error instanceof Error
-          ? `تعذر الاتصال لحفظ القراءة: ${error.message}`
-          : "تعذر الاتصال لحفظ القراءة. تحقق من الاتصال وحاول مرة أخرى.",
-      );
+      const message =
+        typeof error === "object" && error !== null && "message" in error
+          ? String(error.message)
+          : "تحقق من الاتصال والصلاحيات وحاول مرة أخرى.";
+      setNotificationError(`تعذر حفظ القراءة: ${message}`);
     }
   };
 
   const handleMarkNotificationAsRead = async (notificationId: string) => {
     if (!userId || readNotificationIds.has(notificationId)) return;
-    const { error } = await supabase
-      .from("notification_reads")
-      .upsert(
-        { notification_id: notificationId, user_id: userId },
-        { onConflict: "notification_id,user_id" },
-      );
-    if (error) {
-      console.error("تعذر حفظ قراءة الإشعار:", error);
-      setNotificationError("تعذر حفظ قراءة الإشعار. حاول مرة أخرى.");
-      return;
-    }
+
     setReadNotificationIds((current) => new Set(current).add(notificationId));
     setNotificationError(null);
+
+    try {
+      const { error } = await supabase
+        .from("notification_reads")
+        .upsert(
+          { notification_id: notificationId, user_id: userId },
+          { onConflict: "notification_id,user_id" },
+        );
+      if (error) throw error;
+    } catch (error) {
+      console.error("تعذر حفظ قراءة الإشعار:", error);
+      setReadNotificationIds((current) => {
+        const next = new Set(current);
+        next.delete(notificationId);
+        return next;
+      });
+      const message =
+        typeof error === "object" && error !== null && "message" in error
+          ? String(error.message)
+          : "تحقق من الاتصال والصلاحيات وحاول مرة أخرى.";
+      setNotificationError(`تعذر حفظ قراءة الإشعار: ${message}`);
+    }
   };
 
   // المتاجر العالمية — ألوان الهوية ووهج النبض لكل متجر (تظهر على الخلفية الداكنة)
@@ -648,8 +652,16 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setIsNotifOpen((current) => !current);
+                  const willOpen = !isNotifOpen;
+                  setIsNotifOpen(willOpen);
+                  if (willOpen) void handleMarkAllAsRead();
                 }}
+                aria-expanded={isNotifOpen}
+                aria-label={
+                  unreadCount > 0
+                    ? `الإشعارات، ${unreadCount} غير مقروءة`
+                    : "الإشعارات، كلها مقروءة"
+                }
                 className="relative grid size-11 place-items-center rounded-2xl bg-white/[0.09] text-sky-300 ring-1 ring-sky-400/40 shadow-xs hover:bg-white/15 transition active:scale-95 cursor-pointer"
                 title="مراجعة الإشعارات"
               >
@@ -668,8 +680,14 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-1.5">
                       <Bell className="size-4 text-[#FF6A00]" />
                       <span className="font-black text-sm text-white">إشعاراتي</span>
-                      <span className="bg-[#FF6A00]/20 text-[#FFB37A] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#FF6A00]/30">
-                        {unreadCount} جديد
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${
+                          unreadCount > 0
+                            ? "border-[#FF6A00]/30 bg-[#FF6A00]/20 text-[#FFB37A]"
+                            : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                        }`}
+                      >
+                        {unreadCount > 0 ? `${unreadCount} جديد` : "كلها مقروءة"}
                       </span>
                     </div>
                     {unreadCount > 0 && (
@@ -703,12 +721,24 @@ export default function DashboardPage() {
                           <button
                             key={notif.id}
                             type="button"
+                            aria-pressed={isRead}
                             onClick={() => void handleMarkNotificationAsRead(notif.id)}
                             className={`w-full rounded-2xl p-3 text-right transition hover:bg-white/10 ${isRead ? "opacity-60" : "bg-[#FF6A00]/10"}`}
                           >
-                            <span className="flex items-center justify-between">
-                              <span className="font-black text-xs text-white">{notif.title}</span>
-                              <span className="text-[10px] text-sky-200/60 font-medium">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span className="truncate font-black text-xs text-white">{notif.title}</span>
+                                <span
+                                  className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black ${
+                                    isRead
+                                      ? "bg-emerald-400/15 text-emerald-200"
+                                      : "bg-[#FF6A00]/20 text-[#FFB37A]"
+                                  }`}
+                                >
+                                  {isRead ? "مقروءة" : "جديدة"}
+                                </span>
+                              </span>
+                              <span className="shrink-0 text-[10px] text-sky-200/60 font-medium">
                                 {formatNotificationTime(notif.created_at)}
                               </span>
                             </span>
