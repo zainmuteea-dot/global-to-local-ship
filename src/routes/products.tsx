@@ -86,6 +86,7 @@ import {
   Flame,
   Sparkles,
   ArrowLeft,
+  ArrowRight,
   X,
   Plus,
   Minus,
@@ -421,7 +422,7 @@ const CUSTOMER_STOREFRONT_CSS = `
 .pr-topbar{position:sticky;top:0;background:rgba(255,255,255,.97);border-bottom:1px solid #E2EAF1;box-shadow:0 5px 18px rgba(11,58,102,.06);backdrop-filter:blur(14px)}
 .pr-topbar-inner{max-width:1240px;min-height:68px;padding:9px 22px;grid-template-columns:1fr auto 1fr;gap:18px}
 .pr-logo{justify-self:start;gap:10px;text-decoration:none}.pr-logo-mark{width:42px;height:42px;border-radius:14px;background:var(--cream);border:1px solid #F3E1C6;color:var(--navy);box-shadow:0 4px 12px rgba(11,58,102,.08)}.pr-logo-mark svg{width:32px;height:32px}
-.pr-logo-copy strong{font-size:15px;letter-spacing:0;color:var(--navy)}.pr-logo-copy small{font-size:10px;font-weight:900;letter-spacing:2.1px;color:var(--orange)}
+.pr-logo-copy strong{font-size:15px;letter-spacing:0;color:var(--navy)}.pr-logo-copy small{font-size:10px;font-weight:900;letter-spacing:2.1px;color:var(--orange)}.pr-brand-group{display:flex;align-items:center;gap:12px;justify-self:start;min-width:0}.pr-account-return{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 11px;border:1px solid #D7E3EE;border-radius:12px;background:#fff;color:var(--navy);text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .18s ease}.pr-account-return:hover{border-color:var(--orange);background:#FFF7EF}.pr-account-return:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .pr-section-nav{gap:4px}.pr-section-nav button{position:relative;min-height:44px;padding:8px 13px;border:0;border-radius:10px;background:transparent;color:#38536E;font-size:13px;font-weight:800;box-shadow:none;transition:color .18s ease,background .18s ease}
 .pr-section-nav button:after{content:"";position:absolute;right:14px;left:14px;bottom:2px;height:2px;border-radius:5px;background:var(--orange);transform:scaleX(0);transform-origin:right;transition:transform .22s ease}
 .pr-section-nav button.is-active{background:#FFF7EF;color:var(--orange);box-shadow:none}.pr-section-nav button.is-active:after{transform:scaleX(1)}.pr-section-nav button:hover{background:#F8FAFC;transform:none;box-shadow:none}.pr-section-nav button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
@@ -445,7 +446,7 @@ const CUSTOMER_STOREFRONT_CSS = `
 .pr-footer{margin-top:34px;border-color:#E2EAF1;background:#fff}.pr-footer-inner{color:var(--muted)}.pr-footer-brand{color:var(--navy)}
 @keyframes pr-panel-in-forward{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}@keyframes pr-panel-in-backward{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}@keyframes pr-card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.pr-topbar-inner{grid-template-columns:auto 1fr auto;gap:9px}.pr-section-nav{gap:0}.pr-section-nav button{padding-inline:8px;font-size:11px}.pr-logo-copy strong{font-size:13px}.pr-search-wrap,.pr-hero{margin-inline:18px}.pr-stores{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.pr-announcement-inner{min-height:30px;padding:6px 12px;font-size:10px}.pr-announcement-help{display:none}.pr-topbar-inner{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 12px}.pr-logo{justify-content:center}.pr-section-nav{width:100%;justify-content:space-between;gap:2px}.pr-section-nav button{flex:1;min-height:39px;padding:7px 4px;font-size:10px;white-space:nowrap}.pr-new-badge{padding:2px 5px;font-size:8px}.pr-topbar-actions{width:100%;justify-content:center}.pr-cart-link{min-height:36px}.pr-bell-link{min-height:36px;padding:8px 9px;font-size:10px}.pr-search-wrap{min-height:45px;margin:12px 12px 17px;border-radius:12px}.pr-search-icon{width:16px;margin-inline:9px 2px}.pr-search-input{height:43px;padding-inline:6px;font-size:11px}.pr-search-category{max-width:104px;margin-inline:4px;padding-inline:5px;font-size:10px}.pr-search-submit{min-width:52px;font-size:11px}.pr-hero{grid-template-columns:1fr;min-height:0;margin-inline:12px;padding:24px 21px;border-radius:20px}.pr-hero-art{grid-row:1;position:absolute;left:4px;top:18px;width:118px;opacity:.8}.pr-hero-art svg{width:118px}.pr-hero-copy{max-width:100%;padding-top:75px}.pr-hero h1{max-width:100%;font-size:25px}.pr-hero p{font-size:12px}.pr-hero-badge{font-size:10px}.pr-hero-actions{gap:7px}.pr-hero-primary,.pr-hero-secondary{min-height:39px;padding:8px 11px;font-size:10px}.pr-head{padding:27px 15px 8px}.pr-title{font-size:24px}.pr-sub{font-size:12px}.pr-stores{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 12px}.pr-store{height:150px;padding:14px 9px}.pr-store .sh-icon{width:68px;height:68px}.pr-merchant-section{margin-top:22px;padding:0 12px}.pr-merchant-grid{grid-template-columns:1fr}.pr-merchant-card{min-height:150px;padding:17px}.pr-banners{gap:12px;padding:0 12px}.pr-banner{min-height:210px;padding:24px 18px}.pr-panel{scroll-margin-top:150px}.pr-bestseller-card{min-height:280px}.pr-best-image{height:125px}.pr-footer{margin-top:30px}}
+@media(max-width:720px){.pr-announcement-inner{min-height:30px;padding:6px 12px;font-size:10px}.pr-announcement-help{display:none}.pr-topbar-inner{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 12px}.pr-brand-group{width:100%;justify-content:space-between}.pr-logo{justify-content:center}.pr-section-nav{width:100%;justify-content:space-between;gap:2px}.pr-section-nav button{flex:1;min-height:39px;padding:7px 4px;font-size:10px;white-space:nowrap}.pr-new-badge{padding:2px 5px;font-size:8px}.pr-topbar-actions{width:100%;justify-content:center}.pr-cart-link{min-height:36px}.pr-bell-link{min-height:36px;padding:8px 9px;font-size:10px}.pr-search-wrap{min-height:45px;margin:12px 12px 17px;border-radius:12px}.pr-search-icon{width:16px;margin-inline:9px 2px}.pr-search-input{height:43px;padding-inline:6px;font-size:11px}.pr-search-category{max-width:104px;margin-inline:4px;padding-inline:5px;font-size:10px}.pr-search-submit{min-width:52px;font-size:11px}.pr-hero{grid-template-columns:1fr;min-height:0;margin-inline:12px;padding:24px 21px;border-radius:20px}.pr-hero-art{grid-row:1;position:absolute;left:4px;top:18px;width:118px;opacity:.8}.pr-hero-art svg{width:118px}.pr-hero-copy{max-width:100%;padding-top:75px}.pr-hero h1{max-width:100%;font-size:25px}.pr-hero p{font-size:12px}.pr-hero-badge{font-size:10px}.pr-hero-actions{gap:7px}.pr-hero-primary,.pr-hero-secondary{min-height:39px;padding:8px 11px;font-size:10px}.pr-head{padding:27px 15px 8px}.pr-title{font-size:24px}.pr-sub{font-size:12px}.pr-stores{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 12px}.pr-store{height:150px;padding:14px 9px}.pr-store .sh-icon{width:68px;height:68px}.pr-merchant-section{margin-top:22px;padding:0 12px}.pr-merchant-grid{grid-template-columns:1fr}.pr-merchant-card{min-height:150px;padding:17px}.pr-banners{gap:12px;padding:0 12px}.pr-banner{min-height:210px;padding:24px 18px}.pr-panel{scroll-margin-top:150px}.pr-bestseller-card{min-height:280px}.pr-best-image{height:125px}.pr-footer{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.pr-page *,.pr-page *:before,.pr-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 /* Fast, fixed-size merchant cover images. */
 .pr-merchant-card{padding:0;gap:0}
@@ -679,11 +680,22 @@ function CustomerStorefront() {
 
       <div className="pr-topbar" role="banner">
         <div className="pr-topbar-inner">
-          <div className="pr-logo" aria-label="السوق الشامل AL SHAMEL">
-            <span className="pr-logo-mark" aria-hidden="true">
-              <img src="/al-shamel-logo.jpeg" alt="" width={92} height={66} />
-            </span>
-            <span className="pr-logo-copy"><strong>السوق الشامل</strong><small>AL SHAMEL</small></span>
+          <div className="pr-brand-group">
+            <Link
+              to="/my-account"
+              className="pr-account-return"
+              aria-label="العودة إلى إدارة حساب العميل"
+              title="إدارة حساب العميل"
+            >
+              <ArrowRight size={16} aria-hidden="true" />
+              <span>إدارة حسابي</span>
+            </Link>
+            <div className="pr-logo" aria-label="السوق الشامل AL SHAMEL">
+              <span className="pr-logo-mark" aria-hidden="true">
+                <img src="/al-shamel-logo.jpeg" alt="" width={92} height={66} />
+              </span>
+              <span className="pr-logo-copy"><strong>السوق الشامل</strong><small>AL SHAMEL</small></span>
+            </div>
           </div>
           <nav className="pr-section-nav" aria-label="أقسام السوق">
             <button type="button" className={`pr-tab-button${activeTab === "international" ? " is-active" : ""}`} aria-pressed={activeTab === "international"} onClick={() => selectTab("international")}>منتجات دولية</button>
