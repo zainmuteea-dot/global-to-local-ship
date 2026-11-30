@@ -13,7 +13,9 @@ import {
   Play,
   Search,
   ShieldCheck,
+  ShoppingBag,
   ShoppingCart,
+  Store,
   Sparkles,
   Truck,
   User,
@@ -866,6 +868,25 @@ export default function DashboardPage() {
                 <span>ضمان استرجاع 100% في حال عدم مطابقة المنتج</span>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section aria-label="سوق التجار المحليين" className="mx-auto w-full max-w-5xl px-4 pb-6">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/marketplace"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2540]"
+            >
+              <ShoppingBag aria-hidden="true" className="size-4" />
+              تصفح سوق التجار المحليين
+            </Link>
+            <Link
+              to="/merchant"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-orange-300/40 bg-orange-500/15 px-5 py-3.5 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-orange-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2540]"
+            >
+              <Store aria-hidden="true" className="size-4" />
+              بوابة التاجر
+            </Link>
           </div>
         </section>
 
