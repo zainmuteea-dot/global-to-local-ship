@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ReactNode, ChangeEvent } from "react";
 import { productImageVariantPaths } from "@/lib/merchant-product-images";
+import { sendOrderNotificationToCustomer } from "@/lib/merchant-marketplace";
 
 /* ---------- الأنواع ---------- */
 type TabKey = "stores" | "products" | "orders";
@@ -56,6 +57,7 @@ interface ProductReview {
 
 interface OrderItem {
   id: string;
+  customerId?: string | null;
   code: string;
   storeId: string;
   storeName: string;
@@ -429,7 +431,7 @@ export function AdminMerchantMarketplace() {
 
       const { data: rawOrders, error: ordersError } = await db
         .from("merchant_orders")
-        .select("id, store_id, customer_name, customer_phone, product_title, total_amount, commission_amount, currency, status, created_at")
+        .select("id, customer_id, store_id, customer_name, customer_phone, product_title, total_amount, commission_amount, currency, status, created_at")
         .order("created_at", { ascending: false })
         .limit(50);
       if (ordersError) throw ordersError;
@@ -442,6 +444,7 @@ export function AdminMerchantMarketplace() {
         else if (order.status === "cancelled") status = "cancel";
         return {
           id: order.id,
+          customerId: order.customer_id ?? null,
           code: String(order.id).slice(0, 8),
           storeId: order.store_id,
           storeName: store?.name || "المتجر",
@@ -692,6 +695,17 @@ export function AdminMerchantMarketplace() {
         _next_status: "confirmed",
       });
       if (error) throw error;
+
+      const targetOrder = orders.find((o) => o.id === id);
+      if (targetOrder?.customerId) {
+        void sendOrderNotificationToCustomer({
+          customerId: targetOrder.customerId,
+          orderId: id,
+          productTitle: targetOrder.product,
+          status: "confirmed",
+        });
+      }
+
       fireToast(`تم تأكيد الطلب #${code}`);
       await load();
     } catch {

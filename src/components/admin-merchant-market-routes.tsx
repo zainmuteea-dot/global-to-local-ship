@@ -13,6 +13,7 @@ import {
   Truck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { sendOrderNotificationToCustomer } from "@/lib/merchant-marketplace";
 
 type MerchantStore = {
   id: string;
@@ -25,6 +26,7 @@ type MerchantStore = {
 
 type MerchantOrder = {
   id: string;
+  customer_id?: string | null;
   store_id: string;
   customer_name: string;
   customer_phone: string;
@@ -73,7 +75,7 @@ async function loadMerchantMarket(): Promise<MarketData> {
     db
       .from("merchant_orders")
       .select(
-        "id, store_id, customer_name, customer_phone, customer_city, delivery_address, product_title, quantity, total_amount, currency, status, created_at",
+        "id, customer_id, store_id, customer_name, customer_phone, customer_city, delivery_address, product_title, quantity, total_amount, currency, status, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(500),
@@ -176,6 +178,14 @@ export function AdminMerchantMarketRoutes() {
         _next_status: nextStatus,
       });
       if (updateError) throw updateError;
+      if (order.customer_id) {
+        void sendOrderNotificationToCustomer({
+          customerId: order.customer_id,
+          orderId: order.id,
+          productTitle: order.product_title,
+          status: nextStatus,
+        });
+      }
       setNotice({ type: "success", text: `تم تحديث حالة الطلب #${orderCode(order.id)}.` });
       await mutate();
     } catch {
