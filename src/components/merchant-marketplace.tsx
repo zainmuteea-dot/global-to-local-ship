@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CartDrawer } from "./cart-drawer";
+import { CustomerNotificationBell } from "@/components/CustomerNotificationBell";
 import "./marketplace.css";
 import {
   getSignedProductImage,
@@ -193,15 +194,18 @@ export function MerchantMarketplace() {
               <span>{selectedStoreId ? `${storeProducts.length.toLocaleString("ar-YE")} منتجات` : "متجر التجار"}</span>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label={`افتح السلة، ${cartCount} منتجات`}
-            className="mkt-cart"
-            onClick={() => setCartOpen(true)}
-          >
-            <ShoppingBag aria-hidden="true" className="size-6" />
-            <i className="mkt-cart-n">{cartCount}</i>
-          </button>
+          <div className="mkt-bar-actions">
+            <CustomerNotificationBell variant="marketplace" />
+            <button
+              type="button"
+              aria-label={`افتح السلة، ${cartCount} منتجات`}
+              className="mkt-cart"
+              onClick={() => setCartOpen(true)}
+            >
+              <ShoppingBag aria-hidden="true" className="size-6" />
+              <i className="mkt-cart-n">{cartCount}</i>
+            </button>
+          </div>
         </div>
       </header>
 

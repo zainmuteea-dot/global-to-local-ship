@@ -60,6 +60,9 @@ function getDashboardOrderStats(orders: Array<{ status: string | null }>) {
     "out_for_delivery",
     "تم الشحن",
     "شحن دولي",
+    "ready",
+    "جاهز للتسليم",
+    "جاهز للتوزيع",
     "قيد التوصيل",
     "مع المندوب",
     "وصلت اليمن وجارٍ التوزيع مع المندوب",
@@ -265,8 +268,9 @@ export default function DashboardPage() {
         return;
       }
 
-      const [ordersResult, notificationsResult, readsResult] = await Promise.all([
+      const [ordersResult, merchantOrdersResult, notificationsResult, readsResult] = await Promise.all([
         supabase.from("orders").select("id, status").eq("user_id", authUser.id),
+        supabase.from("merchant_orders").select("id, status").eq("customer_id", authUser.id),
         supabase
           .from("notifications")
           .select("id, user_id, title, message, body, type, created_at, payment_id")
@@ -279,11 +283,15 @@ export default function DashboardPage() {
 
       if (!active) return;
 
-      if (ordersResult.error) {
-        console.error("تعذر تحميل طلبات العميل:", ordersResult.error);
+      const allOrders = [
+        ...(ordersResult.data ?? []),
+        ...(merchantOrdersResult.data ?? []),
+      ];
+      if (ordersResult.error && merchantOrdersResult.error) {
+        console.error("تعذر تحميل طلبات العميل:", ordersResult.error, merchantOrdersResult.error);
         setOrderStats({ total: 0, inProgress: 0, shipping: 0, delivered: 0 });
       } else {
-        setOrderStats(getDashboardOrderStats(ordersResult.data ?? []));
+        setOrderStats(getDashboardOrderStats(allOrders));
       }
 
       if (notificationsResult.error) {

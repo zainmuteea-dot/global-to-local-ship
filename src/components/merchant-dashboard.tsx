@@ -16,6 +16,7 @@ import {
   formatMoney,
   getSignedProductImage,
   orderStatusLabels,
+  sendOrderNotificationToCustomer,
   productStatusLabels,
   type MerchantOrder,
   type MerchantProduct,
@@ -1345,6 +1346,14 @@ function OrderRow({ order, onChanged }: { order: MerchantOrder; onChanged: () =>
     const { error: updateError } = await db.rpc("merchant_update_order_status", { _order_id: order.id, _next_status: status });
     setBusy(false);
     if (updateError) { setError("تعذر تحديث الحالة."); return; }
+    if (order.customer_id) {
+      void sendOrderNotificationToCustomer({
+        customerId: order.customer_id,
+        orderId: order.id,
+        productTitle: order.product_title,
+        status,
+      });
+    }
     onChanged();
   }
   return (

@@ -290,3 +290,68 @@ export function formatMoney(amount: number, currency: MerchantProduct["currency"
 export function formatDate(value: string): string {
   return new Intl.DateTimeFormat("ar-YE", { dateStyle: "medium" }).format(new Date(value));
 }
+
+export async function sendOrderNotificationToCustomer({
+  customerId,
+  orderId,
+  productTitle,
+  status,
+}: {
+  customerId: string | null | undefined;
+  orderId: string;
+  productTitle: string;
+  status: "confirmed" | "preparing" | "ready" | "delivered" | "cancelled" | string;
+}) {
+  if (!customerId) return;
+
+  const statusConfigs: Record<string, { title: string; body: string }> = {
+    confirmed: {
+      title: "تم تأكيد طلبك المحلي",
+      body: `تم تأكيد طلبك للمنتج «${productTitle}» بنجاح وهو قيد التجهيز الآن.`,
+    },
+    preparing: {
+      title: "طلبك قيد التجهيز",
+      body: `بدأ المتجر بتجهيز طلبك للمنتج «${productTitle}».`,
+    },
+    ready: {
+      title: "طلبك جاهز للتسليم",
+      body: `طلبك للمنتج «${productTitle}» أصبح جاهزاً للتسليم والتوزيع.`,
+    },
+    delivered: {
+      title: "تم تسليم طلبك بنجاح",
+      body: `تم تسليم طلبك للمنتج «${productTitle}». شكراً لتسوقك معنا!`,
+    },
+    cancelled: {
+      title: "تم إلغاء الطلب المحلي",
+      body: `تم إلغاء طلبك للمنتج «${productTitle}».`,
+    },
+  };
+
+  const config = statusConfigs[status];
+  if (!config) return;
+
+  try {
+    const { data: existing } = await (supabase as any)
+      .from("notifications")
+      .select("id")
+      .eq("user_id", customerId)
+      .eq("title", config.title)
+      .eq("href", `/dashboard?order=${orderId}`)
+      .limit(1);
+
+    if (existing && existing.length > 0) return;
+
+    await (supabase as any).from("notifications").insert({
+      user_id: customerId,
+      title: config.title,
+      body: config.body,
+      message: config.body,
+      kind: "merchant_order",
+      type: "order",
+      href: `/dashboard?order=${orderId}`,
+      is_active: true,
+    });
+  } catch (err) {
+    console.warn("Could not send order notification to customer:", err);
+  }
+}
