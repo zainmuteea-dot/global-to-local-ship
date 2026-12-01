@@ -545,6 +545,7 @@ function PayPage() {
   const [paid, setPaid] = useState(0);
   const [lastApprovedPaymentAmount, setLastApprovedPaymentAmount] = useState<number | null>(null);
   const [status, setStatus] = useState("غير مكتمل");
+  const remaining = Math.max(total - paid, 0);
 
   const [isNotified, setIsNotified] = useState(false);
   const [notifying, setNotifying] = useState(false);
@@ -584,7 +585,6 @@ function PayPage() {
     [currency, fmt, lastApprovedPaymentAmount, orderNo, paid, remaining, total],
   );
 
-  const remaining = Math.max(total - paid, 0);
   const isPaid = /مدفوع|مكتمل|paid|complete/i.test(status) && !/غير|جزئي/i.test(status);
 
   const notificationMessage = (notice: any) => {
