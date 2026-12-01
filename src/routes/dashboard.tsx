@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
   Bell,
   ChevronLeft,
@@ -163,6 +163,7 @@ export default function DashboardPage() {
   // إشعارات حقيقية من قاعدة البيانات، وحالة القراءة محفوظة في notification_reads.
   const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<Set<string>>(new Set());
+  const [notificationsLoaded, setNotificationsLoaded] = useState(false);
   const [notificationError, setNotificationError] = useState<string | null>(null);
   const [connectionState, setConnectionState] = useState<boolean | null>(null);
   const unreadCount = notifications.filter(
@@ -210,6 +211,7 @@ export default function DashboardPage() {
     let notificationChannel: ReturnType<typeof supabase.channel> | null = null;
 
     const loadUserData = async () => {
+      setNotificationsLoaded(false);
       const {
         data: { session },
         error: sessionError,
@@ -267,6 +269,7 @@ export default function DashboardPage() {
         setNotifications([]);
         setReadNotificationIds(new Set());
         setNotificationError(null);
+        setNotificationsLoaded(true);
         return;
       }
 
@@ -310,6 +313,7 @@ export default function DashboardPage() {
       } else {
         setReadNotificationIds(new Set((readsResult.data ?? []).map((row) => row.notification_id)));
       }
+      setNotificationsLoaded(true);
 
       notificationChannel = supabase
         .channel(`dashboard-notifications-${authUser.id}`)
@@ -386,7 +390,7 @@ export default function DashboardPage() {
   };
 
   // حدّث الواجهة فورًا، ثم احفظ القراءة في قاعدة البيانات مع التراجع عند الفشل.
-  const handleMarkAllAsRead = async () => {
+  const handleMarkAllAsRead = useCallback(async () => {
     if (!userId) return;
     const unread = notifications.filter(
       (notification) => !readNotificationIds.has(notification.id),
@@ -416,7 +420,13 @@ export default function DashboardPage() {
           : "تحقق من الاتصال والصلاحيات وحاول مرة أخرى.";
       setNotificationError(`تعذر حفظ القراءة: ${message}`);
     }
-  };
+  }, [notifications, readNotificationIds, userId]);
+
+  useEffect(() => {
+    if (isNotifOpen && notificationsLoaded && userId) {
+      void handleMarkAllAsRead();
+    }
+  }, [handleMarkAllAsRead, isNotifOpen, notificationsLoaded, userId]);
 
   const handleMarkNotificationAsRead = async (notificationId: string) => {
     if (!userId || readNotificationIds.has(notificationId)) return;
@@ -651,11 +661,7 @@ export default function DashboardPage() {
             <div ref={notifDropdownRef} className="relative">
               <button
                 type="button"
-                onClick={() => {
-                  const willOpen = !isNotifOpen;
-                  setIsNotifOpen(willOpen);
-                  if (willOpen) void handleMarkAllAsRead();
-                }}
+                onClick={() => setIsNotifOpen((open) => !open)}
                 aria-expanded={isNotifOpen}
                 aria-label={
                   unreadCount > 0
