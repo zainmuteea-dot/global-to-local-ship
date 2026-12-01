@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, CheckCheck, X, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -237,16 +237,18 @@ export function CustomerNotificationBell({
     ? notifications.filter((n) => !readIds.has(n.id)).length
     : 0;
 
-  const handleMarkAllAsRead = async () => {
+  const handleMarkAllAsRead = useCallback(async () => {
     if (!userId) return;
     const unread = notifications.filter((n) => !readIds.has(n.id));
     if (unread.length === 0) return;
 
     try {
-      await supabase.from("notification_reads").upsert(
+      const { error } = await supabase.from("notification_reads").upsert(
         unread.map((n) => ({ notification_id: n.id, user_id: userId })),
         { onConflict: "notification_id,user_id" },
       );
+      if (error) throw error;
+
       setReadIds((current) => {
         const next = new Set(current);
         unread.forEach((n) => next.add(n.id));
@@ -255,7 +257,13 @@ export function CustomerNotificationBell({
     } catch (err) {
       console.warn("Could not mark all notifications as read:", err);
     }
-  };
+  }, [notifications, readIds, userId]);
+
+  useEffect(() => {
+    if (isOpen && !loading) {
+      void handleMarkAllAsRead();
+    }
+  }, [handleMarkAllAsRead, isOpen, loading]);
 
   const handleMarkSingleAsRead = async (notifId: string) => {
     if (!userId || readIds.has(notifId)) return;
