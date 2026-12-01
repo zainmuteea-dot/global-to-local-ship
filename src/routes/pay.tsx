@@ -543,7 +543,9 @@ function PayPage() {
   const [currency, setCurrency] = useState("ر.ي");
   const [total, setTotal] = useState(0);
   const [paid, setPaid] = useState(0);
+  const [lastApprovedPaymentAmount, setLastApprovedPaymentAmount] = useState<number | null>(null);
   const [status, setStatus] = useState("غير مكتمل");
+  const remaining = Math.max(total - paid, 0);
 
   const [isNotified, setIsNotified] = useState(false);
   const [notifying, setNotifying] = useState(false);
@@ -563,13 +565,26 @@ function PayPage() {
   const [notificationSoundEnabled, setNotificationSoundEnabled] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const approvalToastPaymentIds = useRef(new Set<string>());
-  const showPaymentAcceptedToast = useCallback((paymentId: string) => {
-    if (approvalToastPaymentIds.current.has(paymentId)) return;
-    approvalToastPaymentIds.current.add(paymentId);
-    toast.success("تم قبول الدفع");
-  }, []);
+  const showPaymentAcceptedToast = useCallback(
+    (paymentId: string, customApprovedAmount?: number, customRemaining?: number) => {
+      if (approvalToastPaymentIds.current.has(paymentId)) return;
+      approvalToastPaymentIds.current.add(paymentId);
 
-  const remaining = Math.max(total - paid, 0);
+      const approvedAmt = customApprovedAmount ?? (lastApprovedPaymentAmount || paid || 0);
+      const remAmt =
+        customRemaining ??
+        (total > 0
+          ? Math.max(total - (paid > 0 ? paid : approvedAmt), 0)
+          : remaining);
+
+      toast.success("تم اعتماد الدفعة بنجاح", {
+        description: `تم اعتماد المبلغ بنجاح: ${fmt(approvedAmt)} ${currency}. المتبقي عليك حالياً: ${fmt(remAmt)} ${currency}. الطلب: ${orderNo}`,
+        duration: 9000,
+      });
+    },
+    [currency, fmt, lastApprovedPaymentAmount, orderNo, paid, remaining, total],
+  );
+
   const isPaid = /مدفوع|مكتمل|paid|complete/i.test(status) && !/غير|جزئي/i.test(status);
 
   const notificationMessage = (notice: any) => {
@@ -632,13 +647,16 @@ function PayPage() {
       let totalApprovedPaid = 0;
       let hasPendingPayment = false;
       let latestReceipt = "";
+      let lastApprovedAmt = 0;
 
       for (const payment of paymentsList ?? []) {
         if (payment.status === "approved") {
           if (!["YER", "ر.ي", "ريال يمني"].includes(payment.currency.trim().toUpperCase())) {
             throw new Error("توجد دفعة بعملة مختلفة؛ تواصل مع الإدارة لتأكيد المتبقي قبل التحويل.");
           }
-          totalApprovedPaid += Number(payment.amount) || 0;
+          const amt = Number(payment.amount) || 0;
+          totalApprovedPaid += amt;
+          lastApprovedAmt = amt;
         } else if (payment.status === "pending" || payment.status === "بانتظار التأكيد") {
           hasPendingPayment = true;
           if (payment.receipt_image) latestReceipt = payment.receipt_image;
@@ -660,6 +678,7 @@ function PayPage() {
       setCurrency("ر.ي");
       const finalPaid = totalApprovedPaid;
       setPaid(finalPaid);
+      setLastApprovedPaymentAmount(lastApprovedAmt > 0 ? lastApprovedAmt : totalApprovedPaid);
 
       if (calculatedTotal <= 0) {
         setLoadError(
@@ -863,9 +882,15 @@ function PayPage() {
           filter: `order_id=eq.${orderId}`,
         },
         (payload) => {
-          const updatedPayment = payload.new as { id?: string; status?: string };
+          const updatedPayment = payload.new as { id?: string; status?: string; amount?: number };
           if (updatedPayment.status === "approved" && updatedPayment.id) {
-            showPaymentAcceptedToast(String(updatedPayment.id));
+            const amt = Number(updatedPayment.amount) || undefined;
+            if (amt) {
+              setLastApprovedPaymentAmount(amt);
+            }
+            const newPaid = (paid || 0) + (amt || 0);
+            const rem = total > 0 ? Math.max(total - newPaid, 0) : undefined;
+            showPaymentAcceptedToast(String(updatedPayment.id), amt, rem);
           }
           void loadOrderData();
         },
@@ -1191,6 +1216,50 @@ function PayPage() {
           </div>
         </header>
 
+        {paid > 0 && (
+          <div
+            className="pay-approval-banner"
+            role="status"
+            style={{
+              marginTop: "16px",
+              marginBottom: "4px",
+              background: "#ecfdf5",
+              border: "1.5px solid #10b981",
+              borderRadius: "18px",
+              padding: "14px 18px",
+              boxShadow: "0 4px 14px -4px rgba(16, 185, 129, 0.2)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "#065f46",
+                fontWeight: 900,
+                fontSize: "15px",
+              }}
+            >
+              <CheckIc />
+              <span>تم اعتماد الدفعة بنجاح</span>
+            </div>
+            <div
+              style={{
+                fontSize: "13px",
+                color: "#047857",
+                fontWeight: 600,
+                lineHeight: 1.6,
+                marginRight: "26px",
+              }}
+            >
+              تم اعتماد المبلغ بنجاح: <b>{fmt(lastApprovedPaymentAmount || paid)} {currency}</b>. المتبقي عليك حالياً: <b>{fmt(remaining)} {currency}</b>. الطلب: <b>{orderNo}</b>
+            </div>
+          </div>
+        )}
+
         <section className="pay-card">
           <div className="pay-head">
             <div className="pay-ico">
@@ -1242,9 +1311,9 @@ function PayPage() {
                 </>
               ) : paid > 0 ? (
                 <>
-                  <Bell />
+                  <CheckIc />
                   <span>
-                    تم اعتماد دفعة سابقة ({fmt(paid)} {currency}) • يمكنك سداد المتبقي أدناه
+                    تم اعتماد المبلغ بنجاح ({fmt(paid)} {currency}) • المتبقي: {fmt(remaining)} {currency}
                   </span>
                 </>
               ) : (
