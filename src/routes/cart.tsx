@@ -287,19 +287,23 @@ function MerchantOrderForm({ item, userId, onClose, onPlaced }: {
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [success, setSuccess] = useState(false);
-  const [form, setForm] = useState<CartCustomer>({ ...emptyCartCustomer });
+  const [form, setForm] = useState<CartCustomer>({ ...emptyCartCustomer, city: item.store.city });
   const editedFields = useRef(new Set<keyof CartCustomer>());
 
   useEffect(() => {
     if (!userId) return;
     let active = true;
     const apply = (data: CartCustomer) => {
-      if (active) setForm(current => mergeUntouchedCustomer(current, data, editedFields.current));
+      if (active) setForm(current => {
+        const merged = mergeUntouchedCustomer(current, data, editedFields.current);
+        if (!merged.city) merged.city = item.store.city;
+        return merged;
+      });
     };
     try { apply(readCartCustomer(userId, window.localStorage)); } catch { /* Storage is optional. */ }
     void loadCartCustomer(userId).then(apply).catch(() => { /* Keep cached/manual values on network failure. */ });
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, item.store.city]);
 
   function updateField(field: keyof CartCustomer, value: string) {
     editedFields.current.add(field);
