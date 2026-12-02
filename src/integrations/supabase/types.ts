@@ -6,66 +6,6 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-type InsertWithRequired<Row, Required extends keyof Row> = Pick<Row, Required> & Partial<Omit<Row, Required>>
-
-type MerchantStoreRow = {
-  id: string
-  owner_id: string
-  name: string
-  description: string
-  contact_phone: string
-  city: string
-  status: "active" | "suspended"
-  commission_rate: number
-  created_by: string | null
-  created_at: string
-  updated_at: string
-  store_image_path: string | null
-  store_image_fit: "cover" | "contain"
-  store_image_position: "left" | "center" | "right"
-}
-
-type MerchantProductRow = {
-  id: string
-  store_id: string
-  title: string
-  description: string
-  category: string
-  price: number
-  old_price: number | null
-  discount_percent: number | null
-  sku: string | null
-  currency: "YER" | "SAR" | "USD"
-  stock: number
-  image_path: string
-  status: "draft" | "pending_review" | "approved" | "rejected" | "archived"
-  review_note: string | null
-  created_at: string
-  updated_at: string
-}
-
-type MerchantOrderRow = {
-  id: string
-  customer_id: string | null
-  store_id: string
-  product_id: string
-  product_title: string
-  quantity: number
-  unit_price: number
-  currency: "YER" | "SAR" | "USD"
-  commission_rate: number
-  total_amount: number
-  commission_amount: number
-  seller_amount: number
-  customer_name: string
-  customer_phone: string
-  customer_city: string
-  delivery_address: string
-  status: "pending" | "confirmed" | "preparing" | "ready" | "delivered" | "cancelled"
-  created_at: string
-  updated_at: string
-}
-
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -85,6 +25,7 @@ export type Database = {
           longitude: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -111,6 +52,7 @@ export type Database = {
         Row: {
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
         }
@@ -132,6 +74,7 @@ export type Database = {
           source: string
           voucher_type: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -158,40 +101,6 @@ export type Database = {
         }
         Relationships: []
       }
-      merchant_orders: {
-        Row: MerchantOrderRow
-        Insert: InsertWithRequired<
-          MerchantOrderRow,
-          | "store_id"
-          | "product_id"
-          | "product_title"
-          | "quantity"
-          | "unit_price"
-          | "currency"
-          | "commission_rate"
-          | "total_amount"
-          | "commission_amount"
-          | "seller_amount"
-          | "customer_name"
-          | "customer_phone"
-          | "customer_city"
-          | "delivery_address"
-        >
-        Update: Partial<MerchantOrderRow>
-        Relationships: []
-      }
-      merchant_products: {
-        Row: MerchantProductRow
-        Insert: InsertWithRequired<MerchantProductRow, "store_id" | "title" | "price" | "image_path">
-        Update: Partial<MerchantProductRow>
-        Relationships: []
-      }
-      merchant_stores: {
-        Row: MerchantStoreRow
-        Insert: InsertWithRequired<MerchantStoreRow, "owner_id" | "name" | "contact_phone">
-        Update: Partial<MerchantStoreRow>
-        Relationships: []
-      }
       notification_reads: {
         Row: {
           id: string
@@ -199,6 +108,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           notification_id: string
@@ -221,51 +131,6 @@ export type Database = {
           },
         ]
       }
-      site_ticker_messages: {
-        Row: {
-          badge: string
-          created_at: string
-          created_by: string | null
-          ends_at: string | null
-          href: string | null
-          id: string
-          is_active: boolean
-          message: string
-          placement: "home_guest" | "dashboard" | "both"
-          sort_order: number
-          starts_at: string | null
-          updated_at: string
-        }
-        Insert: {
-          badge?: string
-          created_at?: string
-          created_by?: string | null
-          ends_at?: string | null
-          href?: string | null
-          id?: string
-          is_active?: boolean
-          message: string
-          placement?: "home_guest" | "dashboard" | "both"
-          sort_order?: number
-          starts_at?: string | null
-          updated_at?: string
-        }
-        Update: {
-          badge?: string
-          created_at?: string
-          created_by?: string | null
-          ends_at?: string | null
-          href?: string | null
-          id?: string
-          is_active?: boolean
-          message?: string
-          placement?: "home_guest" | "dashboard" | "both"
-          sort_order?: number
-          starts_at?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       notifications: {
         Row: {
           body: string | null
@@ -282,6 +147,7 @@ export type Database = {
           type: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -341,6 +207,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name: string
@@ -411,6 +278,7 @@ export type Database = {
           user_id: string | null
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -452,6 +320,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -477,6 +346,7 @@ export type Database = {
           updated_by: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           slug: string
           updated_at?: string
@@ -497,6 +367,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -517,6 +388,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -552,33 +424,6 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
-      }
-      merchant_create_order: {
-        Args: {
-          _product_id: string
-          _quantity: number
-          _customer_name: string
-          _customer_phone: string
-          _customer_city: string
-          _delivery_address: string
-        }
-        Returns: string
-      }
-      merchant_get_my_store: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          id: string
-          name: string
-          description: string
-          contact_phone: string
-          city: string
-          status: string
-          commission_rate: number
-          created_at: string
-          store_image_path: string | null
-          store_image_fit: "cover" | "contain"
-          store_image_position: "left" | "center" | "right"
-        }[]
       }
       track_order:
         | {
