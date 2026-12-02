@@ -12,6 +12,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { appDatabase } from "@/lib/app-database";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -345,7 +346,7 @@ export function LoginPage() {
           throw new Error("رقم الهاتف أو كلمة المرور غير صحيحة.");
         }
 
-        const { data: stores, error: storeError } = await supabase.rpc("merchant_get_my_store");
+        const { data: stores, error: storeError } = await appDatabase.rpc("merchant_get_my_store");
         if (storeError) {
           await supabase.auth.signOut();
           throw new Error("تعذر التحقق من ربط المتجر. حاول لاحقًا أو تواصل مع الإدارة.");
