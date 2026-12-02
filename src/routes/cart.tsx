@@ -1,8 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, Puzzle, ShoppingCart, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
+import { appDatabase } from "@/lib/app-database";
+import { loadCartCustomer } from "@/lib/cart-customer-loader";
+import { emptyCartCustomer, mergeUntouchedCustomer, readCartCustomer, type CartCustomer } from "@/lib/cart-customer";
 import {
   addToCart,
   isMerchantCartItem,
@@ -168,6 +170,7 @@ function CartPage() {
 
         {selectedMerchantProduct && (
           <MerchantOrderForm
+            key={`${user?.id ?? "guest"}:${selectedMerchantProduct.id}`}
             item={selectedMerchantProduct}
             userId={user?.id ?? null}
             onClose={() => setSelectedMerchantProduct(null)}
@@ -284,7 +287,24 @@ function MerchantOrderForm({ item, userId, onClose, onPlaced }: {
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [success, setSuccess] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", city: item.store.city, address: "" });
+  const [form, setForm] = useState<CartCustomer>({ ...emptyCartCustomer });
+  const editedFields = useRef(new Set<keyof CartCustomer>());
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    const apply = (data: CartCustomer) => {
+      if (active) setForm(current => mergeUntouchedCustomer(current, data, editedFields.current));
+    };
+    try { apply(readCartCustomer(userId, window.localStorage)); } catch { /* Storage is optional. */ }
+    void loadCartCustomer(userId).then(apply).catch(() => { /* Keep cached/manual values on network failure. */ });
+    return () => { active = false; };
+  }, [userId]);
+
+  function updateField(field: keyof CartCustomer, value: string) {
+    editedFields.current.add(field);
+    setForm(current => ({ ...current, [field]: value }));
+  }
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -292,7 +312,7 @@ function MerchantOrderForm({ item, userId, onClose, onPlaced }: {
     setBusy(true);
     setErrorMessage("");
     try {
-      const { error } = await supabase.rpc("merchant_create_order", {
+      const { error } = await appDatabase.rpc("merchant_create_order", {
         _product_id: item.productId,
         _quantity: item.quantity,
         _customer_name: form.name,
@@ -305,6 +325,10 @@ function MerchantOrderForm({ item, userId, onClose, onPlaced }: {
         return;
       }
       setSuccess(true);
+      try {
+        localStorage.setItem(`sc_cart_customer:${userId}`, JSON.stringify(form));
+        localStorage.setItem(`sc_delivery_address:${userId}`, form.address);
+      } catch { /* A saved order remains successful when storage is unavailable. */ }
     } catch {
       setErrorMessage("تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مجددًا.");
     } finally {
@@ -324,10 +348,10 @@ function MerchantOrderForm({ item, userId, onClose, onPlaced }: {
         <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-muted-foreground">سجّل الدخول أولًا لإتمام الطلب ومتابعته.</p><Link to="/login" className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">تسجيل الدخول</Link></div>
       ) : (
         <form onSubmit={submitOrder} className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-medium">الاسم<input required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="h-10 rounded-lg border bg-background px-3" /></label>
-          <label className="grid gap-1.5 text-sm font-medium">رقم الهاتف<input required minLength={7} maxLength={24} autoComplete="tel" inputMode="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className="h-10 rounded-lg border bg-background px-3" /></label>
-          <label className="grid gap-1.5 text-sm font-medium">المدينة<input required minLength={2} maxLength={80} autoComplete="address-level2" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} className="h-10 rounded-lg border bg-background px-3" /></label>
-          <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">عنوان التوصيل<textarea required minLength={5} maxLength={300} rows={2} autoComplete="street-address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} className="rounded-lg border bg-background px-3 py-2" /></label>
+          <label className="grid gap-1.5 text-sm font-medium">الاسم<input required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={(event) => updateField("name", event.target.value)} className="h-10 rounded-lg border bg-background px-3" /></label>
+          <label className="grid gap-1.5 text-sm font-medium">رقم الهاتف<input required minLength={7} maxLength={24} autoComplete="tel" inputMode="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} className="h-10 rounded-lg border bg-background px-3" /></label>
+          <label className="grid gap-1.5 text-sm font-medium">المدينة<input required minLength={2} maxLength={80} autoComplete="address-level2" value={form.city} onChange={(event) => updateField("city", event.target.value)} className="h-10 rounded-lg border bg-background px-3" /></label>
+          <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">عنوان التوصيل<textarea required minLength={5} maxLength={300} rows={2} autoComplete="street-address" value={form.address} onChange={(event) => updateField("address", event.target.value)} className="rounded-lg border bg-background px-3 py-2" /></label>
           {errorMessage && <p role="alert" className="text-sm text-destructive sm:col-span-2">{errorMessage}</p>}
           <div className="flex items-center justify-between gap-4 sm:col-span-2"><p className="text-sm text-muted-foreground">الإجمالي: <strong className="text-foreground">{formatPrice({ ...item, price: item.price * item.quantity })}</strong></p><button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground">{busy ? "جارٍ إرسال الطلب…" : "تأكيد الطلب"}</button></div>
         </form>

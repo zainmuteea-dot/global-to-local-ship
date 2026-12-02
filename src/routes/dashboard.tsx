@@ -29,6 +29,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { appDatabase } from "@/lib/app-database";
 import { AlShamelLogo } from "./index";
 
 type DashboardNotification = {
@@ -275,7 +276,7 @@ export default function DashboardPage() {
 
       const [ordersResult, merchantOrdersResult, notificationsResult, readsResult] = await Promise.all([
         supabase.from("orders").select("id, status").eq("user_id", authUser.id),
-        supabase.from("merchant_orders").select("id, status").eq("customer_id", authUser.id),
+        appDatabase.from("merchant_orders").select("id, status").eq("customer_id", authUser.id),
         supabase
           .from("notifications")
           .select("id, user_id, title, message, body, type, created_at, payment_id")

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { appDatabase as supabase } from "@/lib/app-database";
 
 export type SiteTickerPlacement = "home_guest" | "dashboard" | "both";
 export type SiteTickerMessage = {

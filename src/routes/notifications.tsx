@@ -30,6 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { appDatabase } from "@/lib/app-database";
 import { useSession } from "@/hooks/use-session";
 import { AccountShell, EmptyState } from "@/components/AccountShell";
 import { sendSms } from "@/services/sendSms";
@@ -764,7 +765,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
   // رسائل الشريط محفوظة في جدول مستقل، ولا تدخل في تدفق إشعارات العملاء أو SMS.
   const loadTickerRows = useCallback(async () => {
     setTickerLoading(true);
-    const { data, error: loadError } = await supabase.from("site_ticker_messages")
+    const { data, error: loadError } = await appDatabase.from("site_ticker_messages")
       .select("id,message,placement,badge,href,sort_order,starts_at,ends_at,is_active,created_at")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -832,8 +833,8 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
       updated_at: new Date().toISOString(),
     };
     const query = tickerDraft.id
-      ? supabase.from("site_ticker_messages").update(payload).eq("id", tickerDraft.id)
-      : supabase.from("site_ticker_messages").insert(payload);
+      ? appDatabase.from("site_ticker_messages").update(payload).eq("id", tickerDraft.id)
+      : appDatabase.from("site_ticker_messages").insert(payload);
     const { error: saveError } = await query;
     setTickerSaving(false);
     if (saveError) {
@@ -868,7 +869,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
   const toggleTickerActive = async (row: SiteTickerRow) => {
     setTickerError(null);
     setTickerSuccess(null);
-    const { error: toggleError } = await supabase.from("site_ticker_messages")
+    const { error: toggleError } = await appDatabase.from("site_ticker_messages")
       .update({ is_active: !row.is_active, updated_at: new Date().toISOString() })
       .eq("id", row.id);
     if (toggleError) {
@@ -884,7 +885,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
     if (!window.confirm(`حذف رسالة الشريط «${row.message}» نهائيًا؟`)) return;
     setTickerError(null);
     setTickerSuccess(null);
-    const { error: deleteError } = await supabase.from("site_ticker_messages")
+    const { error: deleteError } = await appDatabase.from("site_ticker_messages")
       .delete().eq("id", row.id);
     if (deleteError) {
       console.error("تعذر حذف رسالة الشريط:", deleteError);
