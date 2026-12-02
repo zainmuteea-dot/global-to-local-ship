@@ -401,7 +401,7 @@ export function AdminDashboardShell({
         </div>
       </aside>
 
-      <div className="min-h-[100dvh] w-full min-w-0 overflow-x-clip lg:mr-[288px]">
+      <div className="min-h-[100dvh] w-full min-w-0 overflow-x-clip lg:mr-[288px] lg:w-auto">
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex min-h-[76px] w-full min-w-0 max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 sm:gap-4 sm:px-7 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
