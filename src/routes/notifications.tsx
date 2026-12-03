@@ -698,6 +698,8 @@ const NOTIFICATIONS_ADMIN_STYLE = `
 .notifications-admin-theme button svg{color:#fff!important}
 .notifications-admin-theme button[class*="bg-[#FF7A00]"],.notifications-admin-theme button[class*="from-[#FF7A00]"]{border-color:#FF7A00!important;background-color:#FF7A00!important;color:#fff!important}
 .notifications-admin-theme button[class*="bg-[#FF7A00]"]:hover,.notifications-admin-theme button[class*="from-[#FF7A00]"]:hover{border-color:#F97316!important;background-color:#F97316!important}
+.notifications-admin-theme button[class*="bg-[#1D4ED8]"]{border-color:#1D4ED8!important;background-color:#1D4ED8!important;color:#fff!important}
+.notifications-admin-theme button[class*="bg-[#1D4ED8]"] svg,.notifications-admin-theme button[class*="bg-[#1D4ED8]"] span{color:#fff!important}
 .notifications-admin-theme .customer-orders-alert-badge{border-color:#fff!important;background-color:#DC2626!important;color:#fff!important}
 .notifications-admin-theme :is(input,textarea,select){border-color:#E2E8F0!important;background:#fff!important;color:#334155!important}
 .notifications-admin-theme option{background:#fff;color:#334155}
@@ -737,7 +739,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
   const [notificationSearch, setNotificationSearch] = useState("");
   const [activeCustomerPanel, setActiveCustomerPanel] = useState<
     "notifications" | "orders" | null
-  >(null);
+  >("notifications");
   const [expandedMessages, setExpandedMessages] = useState<Set<string>>(
     new Set(),
   );
@@ -1762,11 +1764,16 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                   key={value}
                   type="button"
                   aria-pressed={readFilter === value}
-                  onClick={() => setReadFilter(value)}
+                  onClick={() => {
+                    setReadFilter(value);
+                    if (activeCustomerPanel !== "notifications") {
+                      setActiveCustomerPanel("notifications");
+                    }
+                  }}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
-                    readFilter === value
-                      ? "border-[#FF7A00] bg-[#FF7A00] text-white"
-                      : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
+                    readFilter === value && activeCustomerPanel === "notifications"
+                      ? "border-[#FF7A00] bg-[#FF7A00] text-white shadow-sm"
+                      : "border-white/15 bg-transparent text-white/70 hover:bg-white/10"
                   }`}
                 >
                   {label}
@@ -1789,10 +1796,15 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                   key={value}
                   type="button"
                   aria-pressed={categoryFilter === value}
-                  onClick={() => setCategoryFilter(value)}
+                  onClick={() => {
+                    setCategoryFilter(value);
+                    if (activeCustomerPanel !== "notifications") {
+                      setActiveCustomerPanel("notifications");
+                    }
+                  }}
                   className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-                    categoryFilter === value
-                      ? "border-[#FF7A00] bg-[#FF7A00] text-[#FFFFFF]"
+                    categoryFilter === value && activeCustomerPanel === "notifications"
+                      ? "border-[#FF7A00] bg-[#FF7A00] text-[#FFFFFF] shadow-sm"
                       : "border-white/15 bg-transparent text-white/70 hover:bg-white/10"
                   }`}
                 >
@@ -1803,16 +1815,29 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                 type="button"
                 aria-controls="customer-notifications-panel"
                 aria-expanded={activeCustomerPanel === "notifications"}
-                onClick={() => setActiveCustomerPanel("notifications")}
-                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition hover:border-[#1D4ED8]/50 ${
+                onClick={() => {
+                  setActiveCustomerPanel((prev) =>
+                    prev === "notifications" ? null : "notifications",
+                  );
+                }}
+                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                   activeCustomerPanel === "notifications"
-                    ? "border-[#1D4ED8]/60 bg-[#1D4ED8]/15 text-[#1D4ED8]"
-                    : "border-[#1D4ED8]/25 bg-[#1D4ED8]/5 text-white/80"
+                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-sm"
+                    : "border-white/15 bg-transparent text-white/80 hover:bg-white/10"
                 }`}
               >
-                <MessageCircle className="size-4 text-[#1D4ED8]" aria-hidden="true" />
+                <MessageCircle
+                  className={`size-4 ${activeCustomerPanel === "notifications" ? "text-white" : "text-[#1D4ED8]"}`}
+                  aria-hidden="true"
+                />
                 إشعارات العملاء
-                <span className="rounded-full bg-[#1D4ED8]/15 px-2 py-0.5 text-[11px] font-black text-[#1D4ED8]">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                    activeCustomerPanel === "notifications"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#1D4ED8]/15 text-[#1D4ED8]"
+                  }`}
+                >
                   {notifications.length}
                 </span>
               </button>
@@ -1820,14 +1845,21 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                 type="button"
                 aria-controls="customer-orders-panel"
                 aria-expanded={activeCustomerPanel === "orders"}
-                onClick={() => setActiveCustomerPanel("orders")}
-                className={`relative inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition hover:border-[#FF7A00]/50 ${
+                onClick={() => {
+                  setActiveCustomerPanel((prev) =>
+                    prev === "orders" ? null : "orders",
+                  );
+                }}
+                className={`relative inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                   activeCustomerPanel === "orders"
-                    ? "border-[#FF7A00]/60 bg-[#FF7A00]/15 text-[#F97316]"
-                    : "border-[#FF7A00]/25 bg-[#FF7A00]/5 text-white/80"
+                    ? "border-[#FF7A00] bg-[#FF7A00] text-white shadow-sm"
+                    : "border-white/15 bg-transparent text-white/80 hover:bg-white/10"
                 }`}
               >
-                <PackagePlus className="size-4 text-[#FF7A00]" aria-hidden="true" />
+                <PackagePlus
+                  className={`size-4 ${activeCustomerPanel === "orders" ? "text-white" : "text-[#FF7A00]"}`}
+                  aria-hidden="true"
+                />
                 طلبات العملاء
                 {unreadOrders > 0 && activeCustomerPanel !== "orders" && (
                   <span
@@ -1837,8 +1869,13 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                     {unreadOrders}
                   </span>
                 )}
-                <span className="rounded-full bg-[#FF7A00]/15 px-2 py-0.5 text-[11px] font-black text-[#F97316]">
-
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                    activeCustomerPanel === "orders"
+                      ? "bg-white/20 text-white"
+                      : "bg-orange-500/20 text-orange-400"
+                  }`}
+                >
                   {orders.length}
                 </span>
               </button>
@@ -1879,7 +1916,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
             <div className="flex flex-wrap flex-row-reverse items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-black text-white">إشعارات العملاء والإدارة</h2>
-                <p className="mt-1 text-xs text-white/50">{notifications.length} إشعارًا محفوظًا في القائمة</p>
+                <p className="mt-1 text-xs text-slate-500">{latestFirst.length !== notifications.length ? `معروض ${latestFirst.length} من ${notifications.length} إشعارًا` : `${notifications.length} إشعارًا محفوظًا في القائمة`}</p>
               </div>
               <button
                 type="button"
@@ -1891,11 +1928,15 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                 تحديد غير المقروء كمقروء ({unreadSystem})
               </button>
             </div>
-            {notifications.length === 0 ? (
-              <p className="rounded-xl border border-white/10 bg-white p-5 text-center text-sm text-white/50">لا توجد إشعارات للعملاء حاليًا.</p>
+            {latestFirst.length === 0 ? (
+              <p className="rounded-xl border border-[#E2E8F0] bg-white p-6 text-center text-sm text-slate-500">
+                {notifications.length === 0
+                  ? "لا توجد إشعارات للعملاء حالياً."
+                  : "لا توجد إشعارات مطابقة للفرز أو البحث المحدد."}
+              </p>
             ) : (
               <div className="divide-y divide-[#E2E8F0]">
-                {sortedNotifications.map((item) => {
+                {latestFirst.map((item) => {
                   const isRead = readIds.has(item.id);
                   return (
                     <article key={item.id} className="py-3">
