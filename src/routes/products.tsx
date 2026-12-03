@@ -5,6 +5,7 @@ import { useSession } from "@/hooks/use-session";
 import { createFileRoute, Outlet, useLocation, Link } from "@tanstack/react-router";
 import { readCart } from "@/lib/extension-cart";
 import { CustomerNotificationBell } from "@/components/CustomerNotificationBell";
+import { useSiteTickerMessages } from "@/hooks/use-site-ticker-messages";
 import { supabase } from "@/integrations/supabase/client";
 
 import { readableTextOn, resolveCardColors, safeImageUrl } from "@/lib/offer-card-style";
@@ -414,10 +415,19 @@ const CUSTOMER_STOREFRONT_CSS = `
 .pr-page{--navy:#0B3A66;--orange:#F58220;--gold:#FFC531;--cream:#FFF9EF;--ink:#102B45;--muted:#60758A;background:var(--cream);color:var(--ink);font-family:'Cairo','Tajawal',system-ui,sans-serif;padding-bottom:38px}
 .pr-page:before{background:radial-gradient(620px 300px at 88% -6%,rgba(255,197,49,.16),transparent 62%),radial-gradient(560px 300px at 4% 2%,rgba(11,58,102,.08),transparent 62%),radial-gradient(700px 380px at 50% 108%,rgba(245,130,32,.08),transparent 62%)}
 .pr-page:after{display:none}
-.pr-announcement{position:relative;z-index:51;background:#082F53;color:#F5F9FC;font-size:12px;font-weight:700}
-.pr-announcement-inner{max-width:1240px;min-height:34px;margin:auto;padding:6px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.pr-shipping-note{display:inline-flex;align-items:center;gap:9px}.pr-shipping-note i{width:8px;height:8px;border-radius:50%;background:#38C978;box-shadow:0 0 0 4px rgba(56,201,120,.13);animation:pr-pulse 1.8s ease-in-out infinite}
-.pr-announcement-help{color:#DCE8F3}
+.pr-announcement{position:relative;z-index:51;background:#082F53;color:#F5F9FC;font-size:12px;font-weight:700;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 2px 8px rgba(8,47,83,.25)}
+.pr-ticker-viewport{width:100%;overflow:hidden;user-select:none;display:flex;align-items:center;min-height:34px}
+.pr-ticker-track{display:flex;width:max-content;animation:pr-ticker-scroll 28s linear infinite;will-change:transform}
+.pr-ticker-viewport:hover .pr-ticker-track{animation-play-state:paused}
+.pr-ticker-group{display:flex;align-items:center;flex-shrink:0}
+.pr-ticker-item{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;white-space:nowrap;font-size:12px;font-weight:700}
+.pr-ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#38C978;box-shadow:0 0 0 3px rgba(56,201,120,.18);animation:pr-pulse 1.8s ease-in-out infinite;flex-shrink:0}
+.pr-ticker-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#FF7A00,#FF9B25);color:#fff;font-size:10px;font-weight:900;letter-spacing:.2px;flex-shrink:0;box-shadow:0 2px 6px rgba(255,122,0,.3)}
+.pr-ticker-text{color:#F5F9FC}
+.pr-ticker-link{color:#F5F9FC;text-decoration:none;transition:color .18s ease}
+.pr-ticker-link:hover{color:#FFC531;text-decoration:underline}
+.pr-ticker-separator{color:rgba(125,165,198,.5);margin-inline-start:12px;font-size:10px}
+@keyframes pr-ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes pr-pulse{50%{box-shadow:0 0 0 7px rgba(56,201,120,0)}}
 .pr-topbar{position:sticky;top:0;background:rgba(255,255,255,.97);border-bottom:1px solid #E2EAF1;box-shadow:0 5px 18px rgba(11,58,102,.06);backdrop-filter:blur(14px)}
 .pr-topbar-inner{max-width:1240px;min-height:68px;padding:9px 22px;grid-template-columns:1fr auto 1fr;gap:18px}
@@ -446,7 +456,7 @@ const CUSTOMER_STOREFRONT_CSS = `
 .pr-footer{margin-top:34px;border-color:#E2EAF1;background:#fff}.pr-footer-inner{color:var(--muted)}.pr-footer-brand{color:var(--navy)}
 @keyframes pr-panel-in-forward{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}@keyframes pr-panel-in-backward{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}@keyframes pr-card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.pr-topbar-inner{grid-template-columns:auto 1fr auto;gap:9px}.pr-section-nav{gap:0}.pr-section-nav button{padding-inline:8px;font-size:11px}.pr-logo-copy strong{font-size:13px}.pr-search-wrap,.pr-hero{margin-inline:18px}.pr-stores{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.pr-announcement-inner{min-height:30px;padding:6px 12px;font-size:10px}.pr-announcement-help{display:none}.pr-topbar-inner{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 12px}.pr-brand-group{width:100%;justify-content:space-between}.pr-logo{justify-content:center}.pr-section-nav{width:100%;justify-content:space-between;gap:2px}.pr-section-nav button{flex:1;min-height:39px;padding:7px 4px;font-size:10px;white-space:nowrap}.pr-new-badge{padding:2px 5px;font-size:8px}.pr-topbar-actions{width:100%;justify-content:center}.pr-cart-link{min-height:36px}.pr-bell-link{min-height:36px;padding:8px 9px;font-size:10px}.pr-search-wrap{min-height:45px;margin:12px 12px 17px;border-radius:12px}.pr-search-icon{width:16px;margin-inline:9px 2px}.pr-search-input{height:43px;padding-inline:6px;font-size:11px}.pr-search-category{max-width:104px;margin-inline:4px;padding-inline:5px;font-size:10px}.pr-search-submit{min-width:52px;font-size:11px}.pr-hero{grid-template-columns:1fr;min-height:0;margin-inline:12px;padding:24px 21px;border-radius:20px}.pr-hero-art{grid-row:1;position:absolute;left:4px;top:18px;width:118px;opacity:.8}.pr-hero-art svg{width:118px}.pr-hero-copy{max-width:100%;padding-top:75px}.pr-hero h1{max-width:100%;font-size:25px}.pr-hero p{font-size:12px}.pr-hero-badge{font-size:10px}.pr-hero-actions{gap:7px}.pr-hero-primary,.pr-hero-secondary{min-height:39px;padding:8px 11px;font-size:10px}.pr-head{padding:27px 15px 8px}.pr-title{font-size:24px}.pr-sub{font-size:12px}.pr-stores{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 12px}.pr-store{height:150px;padding:14px 9px}.pr-store .sh-icon{width:68px;height:68px}.pr-merchant-section{margin-top:22px;padding:0 12px}.pr-merchant-grid{grid-template-columns:1fr}.pr-merchant-card{min-height:150px;padding:17px}.pr-banners{gap:12px;padding:0 12px}.pr-banner{min-height:210px;padding:24px 18px}.pr-panel{scroll-margin-top:150px}.pr-bestseller-card{min-height:280px}.pr-best-image{height:125px}.pr-footer{margin-top:30px}}
+@media(max-width:720px){.pr-ticker-viewport{min-height:30px}.pr-ticker-item{padding:5px 12px;font-size:11px;gap:6px}.pr-ticker-badge{font-size:9px;padding:1px 6px}.pr-topbar-inner{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 12px}.pr-brand-group{width:100%;justify-content:space-between}.pr-logo{justify-content:center}.pr-section-nav{width:100%;justify-content:space-between;gap:2px}.pr-section-nav button{flex:1;min-height:39px;padding:7px 4px;font-size:10px;white-space:nowrap}.pr-new-badge{padding:2px 5px;font-size:8px}.pr-topbar-actions{width:100%;justify-content:center}.pr-cart-link{min-height:36px}.pr-bell-link{min-height:36px;padding:8px 9px;font-size:10px}.pr-search-wrap{min-height:45px;margin:12px 12px 17px;border-radius:12px}.pr-search-icon{width:16px;margin-inline:9px 2px}.pr-search-input{height:43px;padding-inline:6px;font-size:11px}.pr-search-category{max-width:104px;margin-inline:4px;padding-inline:5px;font-size:10px}.pr-search-submit{min-width:52px;font-size:11px}.pr-hero{grid-template-columns:1fr;min-height:0;margin-inline:12px;padding:24px 21px;border-radius:20px}.pr-hero-art{grid-row:1;position:absolute;left:4px;top:18px;width:118px;opacity:.8}.pr-hero-art svg{width:118px}.pr-hero-copy{max-width:100%;padding-top:75px}.pr-hero h1{max-width:100%;font-size:25px}.pr-hero p{font-size:12px}.pr-hero-badge{font-size:10px}.pr-hero-actions{gap:7px}.pr-hero-primary,.pr-hero-secondary{min-height:39px;padding:8px 11px;font-size:10px}.pr-head{padding:27px 15px 8px}.pr-title{font-size:24px}.pr-sub{font-size:12px}.pr-stores{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 12px}.pr-store{height:150px;padding:14px 9px}.pr-store .sh-icon{width:68px;height:68px}.pr-merchant-section{margin-top:22px;padding:0 12px}.pr-merchant-grid{grid-template-columns:1fr}.pr-merchant-card{min-height:150px;padding:17px}.pr-banners{gap:12px;padding:0 12px}.pr-banner{min-height:210px;padding:24px 18px}.pr-panel{scroll-margin-top:150px}.pr-bestseller-card{min-height:280px}.pr-best-image{height:125px}.pr-footer{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.pr-page *,.pr-page *:before,.pr-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 /* Fast, fixed-size merchant cover images. */
 .pr-merchant-card{padding:0;gap:0}
@@ -459,6 +469,33 @@ const CUSTOMER_STOREFRONT_CSS = `
 
 `;
 
+const DEFAULT_STOREFRONT_ANNOUNCEMENTS = [
+  {
+    id: "def-ann-1",
+    message: "الشحن متاح لجميع مدن اليمن · تسليم خلال 24 ساعة",
+    badge: "توصيل سريع",
+    href: null,
+  },
+  {
+    id: "def-ann-2",
+    message: "تسوق بثقة · السوق الشامل بوابتك للتسوق من أشهر المتاجر العالمية والمحلية",
+    badge: "تسوق بثقة",
+    href: null,
+  },
+  {
+    id: "def-ann-3",
+    message: "عروض يومية وتخفيضات مستمرة في سوق المنتجات والمتاجر",
+    badge: "عروض مميزة",
+    href: "/products",
+  },
+  {
+    id: "def-ann-4",
+    message: "فريق الدعم وخدمة العملاء جاهز للإجابة على استفساراتكم عبر واتساب",
+    badge: "دعم متواصل",
+    href: "https://wa.me/967773370041",
+  },
+];
+
 function CustomerStorefront() {
   const { user } = useSession(false);
   const { data: currentMerchantStore } = useSWR(
@@ -466,6 +503,17 @@ function CustomerStorefront() {
     loadCurrentMerchantStore,
   );
   const [links, setLinks] = useState<Record<string, string>>({});
+  const { messages: siteTickerMessages } = useSiteTickerMessages("home_guest");
+
+  const effectiveAnnouncements = useMemo(() => {
+    const list = siteTickerMessages.length > 0 ? siteTickerMessages : DEFAULT_STOREFRONT_ANNOUNCEMENTS;
+    let repeated = [...list];
+    while (repeated.length < 4) {
+      repeated = [...repeated, ...list];
+    }
+    return repeated;
+  }, [siteTickerMessages]);
+
   const [visibility, setVisibility] = useState<Record<string, boolean>>({});
   const [offerCards, setOfferCards] = useState<StorefrontOfferCard[]>(DEFAULT_OFFER_CARDS);
   const [merchantStores, setMerchantStores] = useState<MerchantStorefront[]>([]);
@@ -671,10 +719,69 @@ function CustomerStorefront() {
     <main dir="rtl" lang="ar" className="pr-page">
       <style dangerouslySetInnerHTML={{ __html: CUSTOMER_STOREFRONT_CSS }} />
 
-      <div className="pr-announcement" role="note">
-        <div className="pr-announcement-inner">
-          <span className="pr-shipping-note"><i aria-hidden="true" />الشحن متاح لجميع مدن اليمن · تسليم خلال 24 ساعة</span>
-          <span className="pr-announcement-help" aria-hidden="true">تسوق بثقة · السوق الشامل</span>
+      <div className="pr-announcement" role="region" aria-label="شريط الإعلانات والأخبار المتحرك">
+        <div className="pr-ticker-viewport" dir="ltr">
+          <div className="pr-ticker-track">
+            <div className="pr-ticker-group">
+              {effectiveAnnouncements.map((item, idx) => (
+                <div key={"g1-" + String(item.id) + "-" + String(idx)} className="pr-ticker-item" dir="rtl">
+                  <i className="pr-ticker-dot" aria-hidden="true" />
+                  {item.badge?.trim() ? (
+                    <span className="pr-ticker-badge">{item.badge.trim()}</span>
+                  ) : null}
+                  {item.href?.trim() ? (
+                    item.href.startsWith("/") ? (
+                      <Link to={item.href} className="pr-ticker-link">
+                        {item.message}
+                      </Link>
+                    ) : (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pr-ticker-link"
+                      >
+                        {item.message}
+                      </a>
+                    )
+                  ) : (
+                    <span className="pr-ticker-text">{item.message}</span>
+                  )}
+                  <span className="pr-ticker-separator" aria-hidden="true">✦</span>
+                </div>
+              ))}
+            </div>
+            <div className="pr-ticker-group" aria-hidden="true">
+              {effectiveAnnouncements.map((item, idx) => (
+                <div key={"g2-" + String(item.id) + "-" + String(idx)} className="pr-ticker-item" dir="rtl">
+                  <i className="pr-ticker-dot" aria-hidden="true" />
+                  {item.badge?.trim() ? (
+                    <span className="pr-ticker-badge">{item.badge.trim()}</span>
+                  ) : null}
+                  {item.href?.trim() ? (
+                    item.href.startsWith("/") ? (
+                      <Link to={item.href} className="pr-ticker-link" tabIndex={-1}>
+                        {item.message}
+                      </Link>
+                    ) : (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pr-ticker-link"
+                        tabIndex={-1}
+                      >
+                        {item.message}
+                      </a>
+                    )
+                  ) : (
+                    <span className="pr-ticker-text">{item.message}</span>
+                  )}
+                  <span className="pr-ticker-separator" aria-hidden="true">✦</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
