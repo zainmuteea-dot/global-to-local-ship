@@ -4,7 +4,10 @@ import { useState, type FormEvent } from "react";
 
 type PreviewItem = { url: string; title: string; price: number; currency: string };
 
-export const Route = createFileRoute("/admin/shein-sync")({ component: SheinSyncPage });
+export const Route = createFileRoute("/admin/shein-sync")({
+  head: () => ({ meta: [{ title: "مزامنة شي إن | الإدارة | السوق الشامل" }, { name: "description", content: "مزامنة منتجات وأسعار شي إن مع المتجر من لوحة الإدارة." }] }),
+  component: SheinSyncPage,
+});
 
 function SheinSyncPage() {
   const [url, setUrl] = useState("");

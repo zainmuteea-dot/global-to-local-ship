@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 const db = supabase as any;
 
 export const Route = createFileRoute("/warehouses")({
+  head: () => ({ meta: [{ title: "المستودعات | السوق الشامل" }, { name: "description", content: "إدارة المستودعات ومواقع التخزين." }] }),
   component: () => (
     <AdminRouteGuard redirectTo="/warehouses">
       <WarehousesPage />

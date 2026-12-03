@@ -475,4 +475,7 @@ function LogoProductsPage() {
   );
 }
 
-export const Route = createFileRoute("/admin/logos/$slug")({ component: LogoProductsPage });
+export const Route = createFileRoute("/admin/logos/$slug")({
+  head: () => ({ meta: [{ title: "منتجات الشعار | الإدارة | السوق الشامل" }, { name: "description", content: "إدارة منتجات شعار محدد في لوحة الإدارة." }] }),
+  component: LogoProductsPage,
+});

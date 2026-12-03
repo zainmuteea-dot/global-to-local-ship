@@ -7,6 +7,7 @@ import { AdminRouteGuard } from "@/components/admin/AdminRouteGuard";
 const db = supabase as any;
 
 export const Route = createFileRoute("/suppliers")({
+  head: () => ({ meta: [{ title: "الموردون | السوق الشامل" }, { name: "description", content: "إدارة الموردين وبياناتهم." }] }),
   component: GuardedSuppliersPage,
 });
 

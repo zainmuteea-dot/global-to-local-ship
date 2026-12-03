@@ -7,7 +7,7 @@ export const Route = createFileRoute("/admin-login")({
   head: () => ({
     meta: [
       { title: "دخول الإدارة | السوق الشامل" },
-      { name: "robots", content: "noindex, nofollow" },
+      { name: "description", content: "تسجيل دخول فريق إدارة السوق الشامل." },
     ],
   }),
   component: AdminLoginPage,

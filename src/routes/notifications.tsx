@@ -38,6 +38,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/notifications")({
+  head: () => ({ meta: [{ title: "الإشعارات | السوق الشامل" }, { name: "description", content: "اطلع على آخر الإشعارات المتعلقة بطلباتك وشحناتك." }] }),
   component: NotificationsPage,
 });
 

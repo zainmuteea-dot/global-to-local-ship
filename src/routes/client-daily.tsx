@@ -6,6 +6,7 @@ import { usePermission } from "@/lib/permissions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/client-daily")({
+  head: () => ({ meta: [{ title: "الحركة اليومية للعميل | السوق الشامل" }, { name: "description", content: "متابعة الحركة اليومية للعملاء وحساباتهم." }] }),
   component: () => (
     <AdminRouteGuard allowStaff redirectTo="/client-daily">
       <ClientDailyPage />

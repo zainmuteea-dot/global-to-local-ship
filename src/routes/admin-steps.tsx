@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 
 export const Route = createFileRoute("/admin-steps")({
+  head: () => ({ meta: [{ title: "خطوات الطلبات | الإدارة | السوق الشامل" }, { name: "description", content: "إدارة مراحل تنفيذ الطلبات من لوحة الإدارة." }] }),
   component: () => (
     <AdminRouteGuard redirectTo="/admin-steps">
       <StepsAdmin />

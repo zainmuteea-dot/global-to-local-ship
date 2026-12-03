@@ -8,6 +8,7 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Order = Database["public"]["Tables"]["orders"]["Row"];
 
 export const Route = createFileRoute("/admin-client-detail")({
+  head: () => ({ meta: [{ title: "تفاصيل العميل | الإدارة | السوق الشامل" }, { name: "description", content: "عرض تفاصيل حساب العميل وطلباته من لوحة الإدارة." }] }),
   validateSearch: (search: Record<string, unknown>) => ({
     id: typeof search["id"] === "string" ? search["id"] : "",
   }),

@@ -2013,6 +2013,7 @@ const ProductsRouteEntry: React.FC = () => {
 };
 
 export const Route = createFileRoute("/products")({
+  head: () => ({ meta: [{ title: "المنتجات والعروض | السوق الشامل" }, { name: "description", content: "تصفح المنتجات والعروض المتاحة من المتاجر العالمية مع التوصيل لباب البيت في اليمن." }] }),
   component: ProductsRouteEntry,
 });
 

@@ -37,6 +37,7 @@ function createOrderTrackingCode(): string {
 }
 
 export const Route = createFileRoute("/new-order")({
+  head: () => ({ meta: [{ title: "طلب شراء جديد | السوق الشامل" }, { name: "description", content: "أنشئ طلب شراء جديد من المتاجر العالمية مع التوصيل لباب البيت في اليمن." }] }),
   validateSearch: (
     search: Record<string, unknown>,
   ): {
@@ -832,7 +833,7 @@ function NewOrderPage() {
       return;
     }
     if (!name.trim() || isUrlLike(name)) {
-      setSbError("يرجى إدخال اسم المستلم، وليس رابط صفحة.");
+      setSbError("يرجى إدخال اسم المستلم، وليس را��ط صفحة.");
       return;
     }
     if (!phone.trim() || phone.includes("@") || isUrlLike(phone)) {

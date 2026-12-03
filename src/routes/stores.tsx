@@ -21,7 +21,10 @@ function StoresRoute() {
   );
 }
 
-export const Route = createFileRoute("/stores")({ component: StoresRoute });
+export const Route = createFileRoute("/stores")({
+  head: () => ({ meta: [{ title: "المتاجر | السوق الشامل" }, { name: "description", content: "المتاجر العالمية المتاحة للتسوق عبر السوق الشامل." }] }),
+  component: StoresRoute,
+});
 
 function StoresPage() {
   const [stores, setStores] = useState<StoreRow[]>([]);

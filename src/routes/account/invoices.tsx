@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/account/invoices")({
+  head: () => ({ meta: [{ title: "فواتيري | السوق الشامل" }, { name: "description", content: "عرض فواتيرك وسجل مشترياتك في السوق الشامل." }] }),
   component: AccountInvoicesPage,
 });
 

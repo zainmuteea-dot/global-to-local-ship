@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/inventory")({
+  head: () => ({ meta: [{ title: "المخزون | السوق الشامل" }, { name: "description", content: "متابعة المخزون والكميات المتوفرة." }] }),
   component: InventoryPage,
 });
 
