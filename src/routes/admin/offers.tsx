@@ -916,6 +916,7 @@ function OfferProductPreview({ form }: { form: ProductForm }) {
 }
 
 export const Route = createFileRoute("/admin/offers")({
+  head: () => ({ meta: [{ title: "إدارة العروض | الإدارة | السوق الشامل" }, { name: "description", content: "إضافة العروض والتخفيضات وإدارتها من لوحة الإدارة." }] }),
   // /admin is the parent route and already applies the shared admin guard.
   component: AdminOffersPage,
 });

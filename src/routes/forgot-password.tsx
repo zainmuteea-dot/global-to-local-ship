@@ -4,6 +4,7 @@ import { Mail, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/forgot-password")({
+  head: () => ({ meta: [{ title: "استعادة كلمة المرور | السوق الشامل" }, { name: "description", content: "استعد الوصول إلى حسابك في السوق الشامل عبر إعادة تعيين كلمة المرور." }] }),
   component: ForgotPasswordPage,
 });
 

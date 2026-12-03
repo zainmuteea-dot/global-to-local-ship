@@ -48,6 +48,7 @@ function resolveOrderTotalYER(
 }
 
 export const Route = createFileRoute("/pay")({
+  head: () => ({ meta: [{ title: "الدفع | السوق الشامل" }, { name: "description", content: "ادفع قيمة طلبك بأمان عبر طرق الدفع المتاحة في السوق الشامل." }] }),
   component: PayPage,
   validateSearch: (s: Record<string, unknown>) => ({
     order: typeof s["order"] === "string" ? (s["order"] as string) : "",

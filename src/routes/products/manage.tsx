@@ -78,4 +78,7 @@ function StoreManagementPage() {
   );
 }
 
-export const Route = createFileRoute("/products/manage")({ component: StoreManagementPage });
+export const Route = createFileRoute("/products/manage")({
+  head: () => ({ meta: [{ title: "إدارة المتجر | السوق الشامل" }, { name: "description", content: "إدارة منتجات المتجر وبياناتها في السوق الشامل." }] }),
+  component: StoreManagementPage,
+});

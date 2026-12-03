@@ -4,6 +4,7 @@ import { CheckCircle2, Sparkles, ArrowLeft, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/account-success")({
+  head: () => ({ meta: [{ title: "تم إنشاء الحساب | السوق الشامل" }, { name: "description", content: "تم إنشاء حسابك بنجاح في السوق الشامل، يمكنك الآن البدء بالطلب وتتبع شحناتك." }] }),
   component: AccountSuccessPage,
 });
 

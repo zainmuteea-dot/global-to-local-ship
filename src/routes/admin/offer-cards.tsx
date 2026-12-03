@@ -636,4 +636,7 @@ function OfferCardPreview({ form, mobile = false }: { form: CardForm; mobile?: b
   );
 }
 
-export const Route = createFileRoute("/admin/offer-cards")({ component: OfferCardsAdminPage });
+export const Route = createFileRoute("/admin/offer-cards")({
+  head: () => ({ meta: [{ title: "بطاقات العروض | الإدارة | السوق الشامل" }, { name: "description", content: "تصميم وإدارة بطاقات العروض المعروضة في المتجر." }] }),
+  component: OfferCardsAdminPage,
+});

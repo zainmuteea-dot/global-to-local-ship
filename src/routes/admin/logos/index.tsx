@@ -451,4 +451,7 @@ function LogoManagementPage() {
   );
 }
 
-export const Route = createFileRoute("/admin/logos/")({ component: LogoManagementPage });
+export const Route = createFileRoute("/admin/logos/")({
+  head: () => ({ meta: [{ title: "إدارة الشعارات | الإدارة | السوق الشامل" }, { name: "description", content: "إدارة شعارات المتاجر وربطها بالمنتجات في لوحة الإدارة." }] }),
+  component: LogoManagementPage,
+});

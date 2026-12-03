@@ -105,4 +105,7 @@ function OfferSlugPage() {
   );
 }
 
-export const Route = createFileRoute("/offers/$slug")({ component: OfferSlugPage });
+export const Route = createFileRoute("/offers/$slug")({
+  head: () => ({ meta: [{ title: "تفاصيل العرض | السوق الشامل" }, { name: "description", content: "تفاصيل العرض والمنتجات المشمولة به في السوق الشامل." }] }),
+  component: OfferSlugPage,
+});

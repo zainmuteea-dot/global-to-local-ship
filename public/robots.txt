@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 Sitemap: https://alsouq-alshamel.vercel.app/sitemap.xml

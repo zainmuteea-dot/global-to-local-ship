@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/client-reports")({
+  head: () => ({ meta: [{ title: "تقارير العملاء | السوق الشامل" }, { name: "description", content: "تقارير حسابات ومعاملات العملاء." }] }),
   component: ClientReportsPage,
 });
 

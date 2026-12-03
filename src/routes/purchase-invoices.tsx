@@ -16,6 +16,7 @@ import {
   Receipt,
 } from "lucide-react";
 export const Route = createFileRoute("/purchase-invoices")({
+  head: () => ({ meta: [{ title: "فواتير المشتريات | السوق الشامل" }, { name: "description", content: "تسجيل ومتابعة فواتير المشتريات." }] }),
   component: ProtectedPurchaseInvoicesPage,
 });
 interface PurchaseInvoice {

@@ -5,7 +5,7 @@ export const Route = createFileRoute("/admin/routes")({
   head: () => ({
     meta: [
       { title: "توزيع الطلبات على المسارات | السوق الشامل" },
-      { name: "robots", content: "noindex, nofollow" },
+      { name: "description", content: "توزيع الطلبات على المسارات من لوحة الإدارة." },
     ],
   }),
   component: AdminRoutesRedirect,

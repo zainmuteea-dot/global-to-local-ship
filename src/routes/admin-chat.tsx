@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RefreshCw, Send, MessageSquare, CheckCircle2, Circle } from "lucide-react";
 
 export const Route = createFileRoute("/admin-chat")({
+  head: () => ({ meta: [{ title: "محادثات العملاء | الإدارة | السوق الشامل" }, { name: "description", content: "الرد على محادثات العملاء ومتابعتها من لوحة الإدارة." }] }),
   component: AdminChatRoute,
 });
 

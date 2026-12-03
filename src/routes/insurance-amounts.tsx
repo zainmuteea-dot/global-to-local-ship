@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 
 export const Route = createFileRoute("/insurance-amounts")({
+  head: () => ({ meta: [{ title: "مبالغ التأمين | السوق الشامل" }, { name: "description", content: "إدارة مبالغ التأمين على الشحنات." }] }),
   component: () => (
     <AdminRouteGuard redirectTo="/insurance-amounts">
       <InsurancePage />

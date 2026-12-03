@@ -779,5 +779,6 @@ export function TrackPage() {
 }
 
 export const Route = createFileRoute("/track/")({
+  head: () => ({ meta: [{ title: "تتبع الشحنات | السوق الشامل" }, { name: "description", content: "تابع حالة شحنتك خطوة بخطوة من الطلب حتى التسليم." }] }),
   component: TrackPage,
 });

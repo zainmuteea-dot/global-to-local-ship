@@ -644,6 +644,7 @@ export function MerchantReportsPage() {
 }
 
 export const Route = (createFileRoute as any)("/merchant-reports")({
+  head: () => ({ meta: [{ title: "تقارير التجار | السوق الشامل" }, { name: "description", content: "تقارير مبيعات ومعاملات التجار في السوق الشامل." }] }),
   component: () => (
     <AdminRouteGuard allowStaff redirectTo="/merchant-reports">
       <MerchantReportsPage />

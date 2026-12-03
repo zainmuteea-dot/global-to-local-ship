@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 
 export const Route = createFileRoute("/sales-returns")({
+  head: () => ({ meta: [{ title: "مرتجعات المبيعات | السوق الشامل" }, { name: "description", content: "تسجيل ومتابعة مرتجعات المبيعات." }] }),
   component: SalesReturnsComponent,
 });
 
