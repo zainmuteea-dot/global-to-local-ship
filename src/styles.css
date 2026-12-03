@@ -62,7 +62,7 @@ body {
 }
 
 .notifications-page-shell {
-  background: linear-gradient(180deg, #0A2E6B 0%, #123A8A 45%, #1D4ED8 100%) !important;
+  background: linear-gradient(135deg, #DAECF8 0%, #F4F5F7 45%, #FDEADB 100%) fixed !important;
 }
 
 /* ================== الروبوت الأزرق وفقاعة الترحيب ================== */
