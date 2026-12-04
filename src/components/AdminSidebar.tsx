@@ -576,7 +576,7 @@ export function AdminSidebar({
 
             {/* الدعم الفني وخدمة العملاء */}
             <a
-              href="https://wa.me/967770000000"
+              href="https://wa.me/967772399744"
               target="_blank"
               rel="noreferrer"
               className="flex items-center justify-between px-3 py-2 rounded-xl text-slate-300 hover:bg-[#0B1E36] hover:text-white transition font-bold"
