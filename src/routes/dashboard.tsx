@@ -1329,7 +1329,7 @@ export default function DashboardPage() {
                     <span>إدارة حسابي والفواتير</span>
                   </Link>
                   <a
-                    href="https://wa.me/967770000000"
+                    href="https://wa.me/967772399744"
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-3 p-3 rounded-2xl hover:bg-emerald-500/15 text-emerald-300 font-black text-sm transition"
