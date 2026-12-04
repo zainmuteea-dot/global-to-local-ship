@@ -74,7 +74,30 @@ export const Route = createFileRoute("/")({
         content:
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "السوق الشامل" },
+      { property: "og:locale", content: "ar_YE" },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/" },
+      {
+        property: "og:title",
+        content: "السوق الشامل | وسيط الشراء والاستيراد المعتمد في اليمن",
+      },
+      {
+        property: "og:description",
+        content:
+          "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
+      },
+      {
+        property: "og:image",
+        content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:image",
+        content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/" }],
   }),
   component: HomePage,
 });
