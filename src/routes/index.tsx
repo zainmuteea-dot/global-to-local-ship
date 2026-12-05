@@ -28,7 +28,6 @@ import {
   Coins,
   FolderTree,
   Phone,
-  Send,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import HeroFlipping from "@/components/HeroFlipping";
@@ -74,6 +73,7 @@ export const Route = createFileRoute("/")({
         content:
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
+<<<<<<< HEAD
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "السوق الشامل" },
       { property: "og:locale", content: "ar_YE" },
@@ -82,19 +82,34 @@ export const Route = createFileRoute("/")({
         property: "og:title",
         content: "السوق الشامل | وسيط الشراء والاستيراد المعتمد في اليمن",
       },
+=======
+      { property: "og:title", content: "السوق الشامل | وسيط الشراء والاستيراد المعتمد في اليمن" },
+>>>>>>> origin/main
       {
         property: "og:description",
         content:
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
+<<<<<<< HEAD
       {
         property: "og:image",
         content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
+=======
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/" },
+      {
+        property: "og:image",
+        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
+>>>>>>> origin/main
       },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:image",
+<<<<<<< HEAD
         content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
+=======
+        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
+>>>>>>> origin/main
       },
     ],
     links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/" }],
@@ -947,8 +962,10 @@ export function HomePage() {
           dir="ltr"
         >
           {platforms.map((p) => (
-            <div
+            <a
               key={p.name}
+              href="/new-order"
+              aria-label={`اطلب الآن من ${p.name}`}
               className={`als-store-tile group relative flex h-[90px] sm:h-[130px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-[22px] transition-transform duration-300 hover:scale-105 ${
                 p.temu ? "als-store-tile--temu" : ""
               }`}
@@ -964,7 +981,7 @@ export function HomePage() {
               >
                 {p.name}
               </span>
-            </div>
+            </a>
           ))}
         </div>
       </section>
@@ -1025,7 +1042,7 @@ export function HomePage() {
         </p>
         <div className="mt-4 flex items-center justify-center gap-3">
           <a
-            href="https://wa.me/967770000000"
+            href="https://wa.me/967772399744"
             target="_blank"
             rel="noopener noreferrer"
             title="واتساب"
@@ -1036,7 +1053,7 @@ export function HomePage() {
             <Phone className="relative z-10 size-5" />
           </a>
           <a
-            href="https://www.facebook.com/"
+            href="https://www.facebook.com/profile.php?id=61594445470661"
             target="_blank"
             rel="noopener noreferrer"
             title="فيسبوك"
@@ -1047,30 +1064,6 @@ export function HomePage() {
             <svg viewBox="0 0 24 24" fill="currentColor" className="relative z-10 size-5">
               <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5H16.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z" />
             </svg>
-          </a>
-          <a
-            href="https://www.instagram.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="انستقرام"
-            aria-label="تابعنا على انستقرام"
-            className="group relative grid size-11 place-items-center overflow-hidden rounded-2xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-95"
-          >
-            <span className="pointer-events-none absolute -inset-y-8 -right-16 w-10 rotate-12 bg-gradient-to-b from-transparent via-white/50 to-transparent opacity-0 blur-sm transition-all duration-700 group-hover:right-[120%] group-hover:opacity-100" />
-            <svg viewBox="0 0 24 24" fill="currentColor" className="relative z-10 size-5">
-              <path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.8.1-1.1.1-1.5.2-1.9.3-.5.2-.8.4-1.1.7-.3.3-.5.6-.7 1.1-.1.4-.3.8-.3 1.9-.1 1.3-.1 1.7-.1 4.8s0 3.5.1 4.8c.1 1.1.2 1.5.3 1.9.2.5.4.8.7 1.1.3.3.6.5 1.1.7.4.1.8.3 1.9.3 1.3.1 1.7.1 4.8.1s3.5 0 4.8-.1c1.1-.1 1.5-.2 1.9-.3.5-.2.8-.4 1.1-.7.3-.3.5-.6.7-1.1.1-.4.3-.8.3-1.9.1-1.3.1-1.7.1-4.8s0-3.5-.1-4.8c-.1-1.1-.2-1.5-.3-1.9-.2-.5-.4-.8-.7-1.1-.3-.3-.6-.5-1.1-.7-.4-.1-.8-.3-1.9-.3-1.3-.1-1.7-.1-4.8-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.2-8.3a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0z" />
-            </svg>
-          </a>
-          <a
-            href="https://t.me/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="تيليجرام"
-            aria-label="تواصل معنا عبر تيليجرام"
-            className="group relative grid size-11 place-items-center overflow-hidden rounded-2xl bg-[#229ED9] text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-95"
-          >
-            <span className="pointer-events-none absolute -inset-y-8 -right-16 w-10 rotate-12 bg-gradient-to-b from-transparent via-white/50 to-transparent opacity-0 blur-sm transition-all duration-700 group-hover:right-[120%] group-hover:opacity-100" />
-            <Send className="relative z-10 size-5" />
           </a>
         </div>
       </footer>

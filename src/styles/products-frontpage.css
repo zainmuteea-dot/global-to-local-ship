@@ -747,3 +747,133 @@
     transition-duration: 0.01ms;
   }
 }
+
+
+/* Continuous Ticker in Storefront Top Announcement */
+.pr-page .pr-announcement {
+  position: relative;
+  z-index: 51;
+  background: #082F53;
+  color: #F5F9FC;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(8, 47, 83, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pr-page .pr-ticker-viewport {
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+}
+
+.pr-page .pr-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: pr-ticker-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.pr-page .pr-ticker-viewport:hover .pr-ticker-track {
+  animation-play-state: paused;
+}
+
+.pr-page .pr-ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pr-page .pr-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pr-page .pr-ticker-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38C978;
+  box-shadow: 0 0 0 3px rgba(56, 201, 120, 0.18);
+  animation: pr-pulse 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.pr-page .pr-ticker-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FF7A00, #FF9B25);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(255, 122, 0, 0.3);
+}
+
+.pr-page .pr-ticker-text {
+  color: #F5F9FC;
+}
+
+.pr-page .pr-ticker-link {
+  color: #F5F9FC;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.pr-page .pr-ticker-link:hover {
+  color: #FFC531;
+  text-decoration: underline;
+}
+
+.pr-page .pr-ticker-separator {
+  color: rgba(125, 165, 198, 0.5);
+  margin-inline-start: 12px;
+  font-size: 10px;
+}
+
+@keyframes pr-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 720px) {
+  .pr-page .pr-ticker-viewport {
+    min-height: 30px;
+  }
+  .pr-page .pr-ticker-item {
+    padding: 5px 12px;
+    font-size: 11px;
+    gap: 6px;
+  }
+  .pr-page .pr-ticker-badge {
+    font-size: 9px;
+    padding: 1px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-page .pr-ticker-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+  .pr-page .pr-ticker-group:last-child {
+    display: none;
+  }
+}

@@ -680,14 +680,14 @@ function CustomerNotificationsPage({
 }
 
 const NOTIFICATIONS_CUSTOMER_STYLE = `
-.nt-root{--nt-primary:#0A2E6B;--nt-primary2:#1D4ED8;--nt-ink:#334155;--nt-muted:#334155;--nt-line:#E2E8F0;--nt-bg:#fff;direction:rtl;color:var(--nt-ink);font-family:'Tajawal','Cairo',system-ui,sans-serif;background:linear-gradient(180deg,#0A2E6B 0%,#123A8A 45%,#1D4ED8 100%);border-radius:22px;padding:12px;min-height:70vh}
+.nt-root{--nt-primary:#0A2E6B;--nt-primary2:#1D4ED8;--nt-ink:#334155;--nt-muted:#334155;--nt-line:#E2E8F0;--nt-bg:#fff;direction:rtl;color:var(--nt-ink);font-family:'Tajawal','Cairo',system-ui,sans-serif;background:linear-gradient(135deg,#DAECF8 0%,#F4F5F7 45%,#FDEADB 100%);border-radius:22px;padding:12px;min-height:70vh}
 .nt-root *{box-sizing:border-box}.nt-wrap{max-width:680px;margin:0 auto;padding:0 0 26px}.nt-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px}.nt-topbar-title{display:flex;align-items:center;gap:9px;color:var(--nt-primary);font-weight:900;font-size:16px}.nt-topbar-title h1{margin:0;font:inherit}.nt-unread-badge{display:inline-flex;min-width:21px;height:21px;align-items:center;justify-content:center;padding:0 6px;border-radius:999px;background:#f97316;color:#fff;font-size:11px;font-weight:900}.nt-back{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5e4f3;border-radius:999px;background:#fff;color:var(--nt-primary);padding:8px 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}.nt-back:hover{background:#eaf3fd}.nt-greet{display:flex;align-items:center;gap:13px;overflow:hidden;position:relative;border-radius:19px;padding:17px 16px;color:white;background:linear-gradient(110deg,#0f4c81,#287fc4);box-shadow:0 12px 25px #0f4c8126}.nt-greet:after{content:'';position:absolute;inset-inline-start:-24px;bottom:-55px;width:130px;height:130px;border-radius:50%;background:#ffffff13}.nt-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:15px;background:#ffffff25;z-index:1}.nt-greet-copy{z-index:1;min-width:0}.nt-greet h2{font-size:clamp(16px,4vw,21px);font-weight:900;margin:0 0 3px}.nt-greet p{font-size:12px;font-weight:600;color:#e4f2ff;margin:0}.nt-summary{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;border:1px solid var(--nt-line);border-radius:16px;background:#fff;box-shadow:0 7px 18px #0f4c810d}.nt-summary-copy{display:flex;align-items:center;gap:10px;min-width:0}.nt-summary-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:#e6f7ef;color:#119653}.nt-summary-icon.is-read{background:#e9f7ef}.nt-summary-title{font-size:13px;font-weight:900;margin:0}.nt-summary-subtitle{font-size:10px;color:var(--nt-muted);font-weight:700;margin:3px 0 0}.nt-read-all{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d7e6f5;border-radius:10px;padding:9px 11px;background:#edf5fd;color:var(--nt-primary);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}.nt-read-all:disabled{opacity:.48;cursor:not-allowed}.nt-filters{display:flex;gap:7px;overflow-x:auto;margin:13px 0 3px;padding:1px 0 5px;scrollbar-width:none}.nt-filters::-webkit-scrollbar{display:none}.nt-filter{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--nt-line);border-radius:999px;padding:7px 11px;background:#fff;color:var(--nt-muted);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}.nt-filter.active{border-color:transparent;background:linear-gradient(110deg,#0f4c81,#287fc4);color:#fff;box-shadow:0 5px 12px #0f4c8129}.nt-filter-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#eaf2fb;color:var(--nt-primary);font-size:9px;font-weight:900}.nt-filter.active .nt-filter-count{background:#ffffff32;color:white}.nt-error{display:flex;align-items:flex-start;gap:7px;margin:9px 0;padding:10px 12px;border:1px solid #fde68a;border-radius:12px;background:#fffbeb;color:#92400e;font-size:11px;font-weight:700;line-height:1.6}.nt-loading,.nt-empty{margin-top:12px;border:1px solid var(--nt-line);border-radius:16px;background:#fff;text-align:center;padding:24px 14px;color:var(--nt-muted);font-size:12px}.nt-list{display:flex;flex-direction:column;gap:11px;margin-top:11px}.nt-card{position:relative;overflow:hidden;border:1px solid var(--nt-line);border-radius:17px;background:#fff;padding:13px;box-shadow:0 8px 20px #0f4c810c;transition:transform .18s,box-shadow .18s}.nt-card:hover{transform:translateY(-2px);box-shadow:0 13px 25px #0f4c8119}.nt-card:before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px}.nt-card.ord:before{background:#1c6fb8}.nt-card.pay:before{background:#13a15b}.nt-card.acc:before{background:#8249e8}.nt-card.other:before{background:#d97706}.nt-card.unread{box-shadow:0 0 0 1px #cfe2f5,0 8px 20px #0f4c8110}.nt-card-header{display:flex;align-items:flex-start;gap:10px}.nt-category-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px}.nt-card.ord .nt-category-icon{background:#e7f1fc;color:#1c6fb8}.nt-card.pay .nt-category-icon{background:#e5f7ed;color:#119653}.nt-card.acc .nt-category-icon{background:#f1eaff;color:#8249e8}.nt-card.other .nt-category-icon{background:#fff7ed;color:#c2410c}.nt-card-content{flex:1;min-width:0}.nt-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 4px}.nt-category-label,.nt-new{border-radius:999px;padding:3px 7px;font-size:9px;font-weight:900}.nt-card.ord .nt-category-label{background:#e7f1fc;color:#1c6fb8}.nt-card.pay .nt-category-label{background:#e5f7ed;color:#119653}.nt-card.acc .nt-category-label{background:#f1eaff;color:#8249e8}.nt-card.other .nt-category-label{background:#fff7ed;color:#c2410c}.nt-new{background:#fff1e5;color:#c75a0b}.nt-date{font-size:9px;font-weight:700;color:#8090a5}.nt-card-title{font-size:13px;line-height:1.5;font-weight:900;margin:0;color:var(--nt-ink);overflow-wrap:anywhere}.nt-message{margin:9px 0 0;border:1px solid #e4eef8;border-radius:11px;background:#f7fbff;padding:9px 10px;color:#42536a;font-size:11px;font-weight:650;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}.nt-card-actions{display:flex;justify-content:flex-end;margin-top:9px}.nt-details{display:inline-flex;align-items:center;gap:5px;border:1px solid #d5e5f5;border-radius:10px;background:white;color:var(--nt-primary);padding:7px 10px;font-family:inherit;font-size:10px;font-weight:800;cursor:pointer}.nt-card.pay .nt-details{border-color:#b9e7cc;color:#119653}.nt-card.acc .nt-details{border-color:#dbcafa;color:#8249e8}.nt-card.other .nt-details{border-color:#fed7aa;color:#c2410c}.nt-details:hover{background:#f1f7fd}.nt-empty{display:flex;flex-direction:column;align-items:center;gap:7px;background:linear-gradient(135deg,#fff,#f6faff)}.nt-empty-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#eaf3fd;color:#0f4c81}.nt-empty-title{margin:3px 0 0;color:var(--nt-ink);font-size:13px;font-weight:900}.nt-empty-subtitle{margin:0;color:var(--nt-muted);font-size:10px;font-weight:650}
 @media(max-width:480px){.nt-root{border-radius:16px;padding:9px}.nt-summary{align-items:stretch}.nt-read-all{width:100%}.nt-card{padding:11px}.nt-category-icon{width:36px;height:36px}}
-@media(prefers-reduced-motion:reduce){.nt-root *{scroll-behavior:auto!important;transition:none!important}}.min-h-screen:has(.nt-root){background:linear-gradient(180deg,#0A2E6B 0%,#123A8A 45%,#1D4ED8 100%)!important}.nt-root .nt-summary-icon,.nt-root .nt-category-icon{background:#DBEAFE!important;color:#1D4ED8!important}.nt-root svg{color:#1D4ED8!important}
+@media(prefers-reduced-motion:reduce){.nt-root *{scroll-behavior:auto!important;transition:none!important}}.min-h-screen:has(.nt-root){background:linear-gradient(135deg,#DAECF8 0%,#F4F5F7 45%,#FDEADB 100%)!important}.nt-root .nt-summary-icon,.nt-root .nt-category-icon{background:#DBEAFE!important;color:#1D4ED8!important}.nt-root svg{color:#1D4ED8!important}
 `;
 
 const NOTIFICATIONS_ADMIN_STYLE = `
-.notifications-admin-theme{box-sizing:border-box;isolation:isolate;color:#1E293B;background:linear-gradient(180deg,#0A2E6B 0%,#123A8A 50%,#1D4ED8 100%);min-height:100dvh;width:100%}
+.notifications-admin-theme{box-sizing:border-box;isolation:isolate;color:#1E293B;background:linear-gradient(135deg,#DAECF8 0%,#F4F5F7 45%,#FDEADB 100%) fixed;min-height:100dvh;width:100%}
 .notifications-admin-theme>.pointer-events-none{display:none!important}
 .notifications-admin-theme [class*="bg-"]{background-color:#fff!important;background-image:none!important}
 .notifications-admin-theme [class*="border-"]{border-color:#E2E8F0!important}
@@ -1398,6 +1398,20 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <button
               type="button"
+              onClick={() => {
+                const el = document.getElementById("site-ticker-manager");
+                if (el) {
+                  el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  setTickerFormOpen(true);
+                }
+              }}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20"
+            >
+              <Tag className="size-4 text-[#FF7A00]" />
+              شريط إعلانات المتجر
+            </button>
+            <button
+              type="button"
               onClick={() => void toggleSound()}
               className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2.5 text-xs font-bold transition ${soundOn ? "border-[#1D4ED8]/30 bg-[#1D4ED8]/10 text-[#1D4ED8]" : "border-white/10 bg-white/5 text-white/60"}`}
             >
@@ -1626,64 +1640,253 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
           </article>
         </section>
 
-        <section id="site-ticker-manager" className="scroll-mt-5 rounded-2xl border border-[#FF7A00]/30 bg-[#FFFFFF]/90 p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <section id="site-ticker-manager" className="scroll-mt-5 rounded-2xl border border-[#FF7A00]/40 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
             <div>
-              <h2 className="flex items-center gap-2 font-bold text-white"><Tag className="size-5 text-[#FF7A00]" /> إدارة أشرطة الموقع</h2>
-              <p className="mt-1 text-xs text-[#91A2BD]">رسائل مستقلة عن إشعارات العملاء وSMS. تُعرض حسب الموقع والترتيب وفترة التفعيل.</p>
+              <h2 className="flex items-center gap-2 text-lg font-black text-[#0B152B]">
+                <Tag className="size-5 text-[#FF7A00]" /> إدارة شريط إعلانات المتجر والموقع (Ticker)
+              </h2>
+              <p className="mt-1 text-xs text-[#5D7183]">
+                رسائل الشريط العلوي المتحرك في صفحة المنتجات (/products) والصفحة الرئيسية. يتم التحديث فورياً ولحظياً في واجهة المتجر.
+              </p>
             </div>
-            <button type="button" onClick={() => { setTickerDraft(emptyTickerDraft); setTickerFormOpen((open) => !open); setTickerError(null); setTickerSuccess(null); }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#FF7A00] px-4 py-2 text-sm font-black text-[#111827] hover:brightness-110">
-              {tickerFormOpen ? <X className="size-4" /> : <Plus className="size-4" />}{tickerFormOpen ? "إغلاق النموذج" : "إضافة رسالة شريط"}
+            <button
+              type="button"
+              onClick={() => {
+                setTickerDraft(emptyTickerDraft);
+                setTickerFormOpen((open) => !open);
+                setTickerError(null);
+                setTickerSuccess(null);
+              }}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#FF7A00] px-4 py-2 text-sm font-black text-white shadow-sm hover:bg-[#F97316]"
+            >
+              {tickerFormOpen ? <X className="size-4" /> : <Plus className="size-4" />}
+              {tickerFormOpen ? "إغلاق النموذج" : "إضافة رسالة شريط"}
             </button>
           </div>
-          {tickerError && <p role="alert" className="mb-3 rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{tickerError}</p>}
-          {tickerSuccess && <p role="status" className="mb-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">{tickerSuccess}</p>}
+          {tickerError && (
+            <p role="alert" className="mb-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {tickerError}
+            </p>
+          )}
+          {tickerSuccess && (
+            <p role="status" className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-700">
+              {tickerSuccess}
+            </p>
+          )}
 
-          {tickerFormOpen && <form onSubmit={(event) => void saveTickerMessage(event)} className="mb-5 grid gap-3 rounded-2xl border border-white/10 bg-white p-4 md:grid-cols-2">
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300 md:col-span-2">نص الرسالة *
-              <textarea required minLength={1} maxLength={180} rows={2} value={tickerDraft.message} onChange={(event) => setTickerDraft((draft) => ({ ...draft, message: event.target.value }))} placeholder="اكتب رسالة الشريط (حتى 180 حرفًا)" className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white outline-none focus:border-[#FF7A00]/60" />
-              <span className="text-left text-[11px] text-slate-500">{tickerDraft.message.trim().length}/180</span>
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">مكان الظهور *
-              <select value={tickerDraft.placement} onChange={(event) => setTickerDraft((draft) => ({ ...draft, placement: event.target.value as SiteTickerRow["placement"] }))} className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white">
-                <option value="home_guest">الصفحة الرئيسية للزوار</option><option value="dashboard">لوحة العميل</option><option value="both">كلاهما</option>
-              </select>
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">شارة قصيرة (اختيارية)
-              <input maxLength={30} value={tickerDraft.badge} onChange={(event) => setTickerDraft((draft) => ({ ...draft, badge: event.target.value }))} placeholder="مثال: عرض أو تنبيه" className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white" />
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">رابط داخلي اختياري
-              <input type="text" value={tickerDraft.href} onChange={(event) => setTickerDraft((draft) => ({ ...draft, href: event.target.value }))} placeholder="مثال: /products" pattern="^(/(?!/).*)?$" title="استخدم مسارًا داخليًا يبدأ بشرطة واحدة /" className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white" />
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">ترتيب العرض
-              <input type="number" min="0" max="9999" step="1" required value={tickerDraft.sort_order} onChange={(event) => setTickerDraft((draft) => ({ ...draft, sort_order: event.target.value }))} className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white" />
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">يبدأ التفعيل (اختياري)
-              <input type="datetime-local" value={tickerDraft.starts_at} onChange={(event) => setTickerDraft((draft) => ({ ...draft, starts_at: event.target.value }))} className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white" />
-            </label>
-            <label className="grid gap-1.5 text-xs font-bold text-slate-300">ينتهي التفعيل (اختياري)
-              <input type="datetime-local" value={tickerDraft.ends_at} onChange={(event) => setTickerDraft((draft) => ({ ...draft, ends_at: event.target.value }))} className="rounded-xl border border-white/10 bg-white px-3 py-3 text-sm text-white" />
-            </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-slate-200"><input type="checkbox" checked={tickerDraft.is_active} onChange={(event) => setTickerDraft((draft) => ({ ...draft, is_active: event.target.checked }))} className="size-4 accent-amber-400" /> الرسالة نشطة</label>
-            <div className="rounded-xl border border-sky-300/20 bg-gradient-to-r from-[#0A2540] to-[#0F4C81] p-3 md:col-span-2">
-              <p className="mb-2 text-[10px] font-bold text-sky-200">معاينة الشريط</p>
-              <div className="flex min-h-10 items-center gap-2 overflow-hidden rounded-lg border border-sky-300/20 bg-white px-3 text-sm text-white">
-                {tickerDraft.badge.trim() && <span className="shrink-0 rounded-full bg-orange-500 px-2 py-1 text-[10px] font-black">{tickerDraft.badge.trim()}</span>}
-                <span className="truncate">{tickerDraft.message.trim() || "سيظهر نص الرسالة هنا"}</span>
+          {tickerFormOpen && (
+            <form onSubmit={(event) => void saveTickerMessage(event)} className="mb-5 grid gap-3 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 md:grid-cols-2">
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B] md:col-span-2">
+                نص الرسالة *
+                <textarea
+                  required
+                  minLength={1}
+                  maxLength={180}
+                  rows={2}
+                  value={tickerDraft.message}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, message: event.target.value }))}
+                  placeholder="اكتب رسالة الشريط (مثال: الشحن متاح لجميع مدن اليمن · تسليم خلال 24 ساعة)"
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:border-[#FF7A00]"
+                />
+                <span className="text-left text-[11px] text-[#64748B]">{tickerDraft.message.trim().length}/180</span>
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                مكان الظهور *
+                <select
+                  value={tickerDraft.placement}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, placement: event.target.value as SiteTickerRow["placement"] }))}
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none focus:border-[#FF7A00]"
+                >
+                  <option value="home_guest">سوق المنتجات والصفحة الرئيسية</option>
+                  <option value="dashboard">لوحة العميل</option>
+                  <option value="both">الكل (سوق المنتجات، الرئيسية، ولوحة العميل)</option>
+                </select>
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                شارة قصيرة (اختيارية)
+                <input
+                  maxLength={30}
+                  value={tickerDraft.badge}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, badge: event.target.value }))}
+                  placeholder="مثال: توصيل سريع أو عرض خاص"
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:border-[#FF7A00]"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                رابط اختياري (داخلي أو خارجي)
+                <input
+                  type="text"
+                  value={tickerDraft.href}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, href: event.target.value }))}
+                  placeholder="مثال: /products أو رابط واتساب"
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:border-[#FF7A00]"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                ترتيب العرض
+                <input
+                  type="number"
+                  min="0"
+                  max="9999"
+                  step="1"
+                  required
+                  value={tickerDraft.sort_order}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, sort_order: event.target.value }))}
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none focus:border-[#FF7A00]"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                يبدأ التفعيل (اختياري)
+                <input
+                  type="datetime-local"
+                  value={tickerDraft.starts_at}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, starts_at: event.target.value }))}
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none focus:border-[#FF7A00]"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-bold text-[#1E293B]">
+                ينتهي التفعيل (اختياري)
+                <input
+                  type="datetime-local"
+                  value={tickerDraft.ends_at}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, ends_at: event.target.value }))}
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-3 text-sm text-[#0F172A] outline-none focus:border-[#FF7A00]"
+                />
+              </label>
+
+              <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-[#1E293B]">
+                <input
+                  type="checkbox"
+                  checked={tickerDraft.is_active}
+                  onChange={(event) => setTickerDraft((draft) => ({ ...draft, is_active: event.target.checked }))}
+                  className="size-4 accent-amber-500"
+                />
+                الرسالة نشطة وتظهر بالشريط
+              </label>
+
+              <div className="rounded-xl border border-[#082F53] bg-[#082F53] p-3 text-white md:col-span-2">
+                <p className="mb-2 text-[11px] font-bold text-[#7DA5C6]">معاينة شريط المتجر</p>
+                <div className="flex min-h-10 items-center gap-2 overflow-hidden rounded-lg border border-white/10 bg-[#05213B] px-3 text-sm text-[#F5F9FC]">
+                  <i className="inline-block size-2 rounded-full bg-[#38C978]" />
+                  {tickerDraft.badge.trim() && (
+                    <span className="shrink-0 rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9B25] px-2 py-0.5 text-[10px] font-black text-white">
+                      {tickerDraft.badge.trim()}
+                    </span>
+                  )}
+                  <span className="truncate">{tickerDraft.message.trim() || "سيظهر نص الرسالة هنا"}</span>
+                </div>
+                {tickerDraft.href.trim() && (
+                  <p className="mt-1 text-[10px] text-sky-200">الرابط: {tickerDraft.href}</p>
+                )}
               </div>
-              {tickerDraft.href.trim() && <p className="mt-1 text-[10px] text-sky-200">رابط: {tickerDraft.href}</p>}
-            </div>
-            <div className="flex flex-wrap gap-2 md:col-span-2">
-              <button type="submit" disabled={tickerSaving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF7A00] px-5 py-2.5 text-sm font-black text-[#111827] disabled:opacity-50">{tickerSaving ? "جارٍ الحفظ…" : tickerDraft.id ? "حفظ التعديلات" : "إضافة الرسالة"}</button>
-              {tickerDraft.id && <button type="button" onClick={() => { setTickerDraft(emptyTickerDraft); setTickerFormOpen(false); }} className="min-h-11 rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80">إلغاء التعديل</button>}
-            </div>
-          </form>}
 
-          {tickerLoading ? <p className="py-5 text-center text-sm text-slate-400">جارٍ تحميل رسائل الأشرطة…</p> : tickerRows.length === 0 ? <p className="rounded-xl border border-dashed border-white/15 p-5 text-center text-sm text-slate-400">لا توجد رسائل بعد. أضف أول رسالة لتظهر بعد تفعيل الترحيل.</p> : <div className="space-y-3">{tickerRows.map((row) => <article key={row.id} className={`rounded-xl border p-3 ${row.is_active ? "border-sky-300/20 bg-white/70" : "border-white/10 bg-white opacity-70"}`}>
-            <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="mb-2 flex flex-wrap items-center gap-2">{row.badge && <span className="rounded-full bg-orange-500/15 px-2 py-1 text-[10px] font-bold text-orange-200">{row.badge}</span>}<span className="rounded-full bg-sky-400/10 px-2 py-1 text-[10px] text-sky-200">{row.placement === "home_guest" ? "الرئيسية للزوار" : row.placement === "dashboard" ? "لوحة العميل" : "الرئيسية ولوحة العميل"}</span><span className={`rounded-full px-2 py-1 text-[10px] ${row.is_active ? "bg-emerald-500/10 text-emerald-300" : "bg-slate-500/20 text-slate-400"}`}>{row.is_active ? "مفعلة" : "معطلة"}</span><span className="text-[10px] text-slate-500">ترتيب {row.sort_order}</span></div><p className="text-sm leading-6 text-white">{row.message}</p><p className="mt-1 text-[10px] text-slate-500">{row.href ? `الرابط: ${row.href}` : "دون رابط"} · {row.starts_at ? `من ${new Date(row.starts_at).toLocaleString("ar-YE")}` : "دون بداية محددة"} · {row.ends_at ? `إلى ${new Date(row.ends_at).toLocaleString("ar-YE")}` : "دون نهاية محددة"}</p></div>
-              <div className="flex shrink-0 gap-2"><button type="button" onClick={() => startTickerEdit(row)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300/20 px-3 text-xs font-bold text-sky-200 hover:bg-sky-300/10"><Pencil className="size-3.5" /> تعديل</button><button type="button" onClick={() => void toggleTickerActive(row)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-300/20 px-3 text-xs font-bold text-amber-200 hover:bg-amber-300/10">{row.is_active ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}{row.is_active ? "تعطيل" : "تفعيل"}</button><button type="button" onClick={() => void deleteTickerMessage(row)} aria-label="حذف رسالة الشريط" className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-300/20 px-3 text-red-200 hover:bg-red-300/10"><Trash2 className="size-4" /></button></div>
+              <div className="flex flex-wrap gap-2 md:col-span-2">
+                <button
+                  type="submit"
+                  disabled={tickerSaving}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF7A00] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#F97316] disabled:opacity-50"
+                >
+                  {tickerSaving ? "جارٍ الحفظ…" : tickerDraft.id ? "حفظ التعديلات" : "إضافة الرسالة"}
+                </button>
+                {tickerDraft.id && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTickerDraft(emptyTickerDraft);
+                      setTickerFormOpen(false);
+                    }}
+                    className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  >
+                    إلغاء التعديل
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+
+          {tickerLoading ? (
+            <p className="py-5 text-center text-sm text-[#64748B]">جارٍ تحميل رسائل الأشرطة…</p>
+          ) : tickerRows.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[#CBD5E1] p-5 text-center text-sm text-[#64748B]">
+              لا توجد رسائل مخصصة بعد. أضف رسالة جديدة لتظهر في الشريط المتحرك لصفحة المنتجات.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {tickerRows.map((row) => (
+                <article
+                  key={row.id}
+                  className={`rounded-xl border p-3.5 transition ${
+                    row.is_active ? "border-[#93C5FD] bg-[#F0F7FF]" : "border-[#E2E8F0] bg-slate-50 opacity-75"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        {row.badge && (
+                          <span className="rounded-full bg-[#FF7A00]/15 px-2 py-0.5 text-[10px] font-black text-[#C2410C]">
+                            {row.badge}
+                          </span>
+                        )}
+                        <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">
+                          {row.placement === "home_guest"
+                            ? "سوق المنتجات والرئيسية"
+                            : row.placement === "dashboard"
+                              ? "لوحة العميل"
+                              : "سوق المنتجات والرئيسية ولوحة العميل"}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            row.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                          }`}
+                        >
+                          {row.is_active ? "مفعلة" : "معطلة"}
+                        </span>
+                        <span className="text-[10px] text-slate-500">ترتيب: {row.sort_order}</span>
+                      </div>
+                      <p className="text-sm font-bold leading-6 text-[#0F172A]">{row.message}</p>
+                      <p className="mt-1 text-[11px] text-[#64748B]">
+                        {row.href ? `الرابط: ${row.href}` : "دون رابط"} ·{" "}
+                        {row.starts_at ? `من ${new Date(row.starts_at).toLocaleString("ar-YE")}` : "دون بداية محددة"} ·{" "}
+                        {row.ends_at ? `إلى ${new Date(row.ends_at).toLocaleString("ar-YE")}` : "دون نهاية محددة"}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startTickerEdit(row)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-3 text-xs font-bold text-sky-700 shadow-sm hover:bg-sky-50"
+                      >
+                        <Pencil className="size-3.5" /> تعديل
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleTickerActive(row)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-700 shadow-sm hover:bg-amber-50"
+                      >
+                        {row.is_active ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                        {row.is_active ? "تعطيل" : "تفعيل"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteTickerMessage(row)}
+                        aria-label="حذف رسالة الشريط"
+                        className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-300 bg-white px-3 text-red-600 shadow-sm hover:bg-red-50"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
-          </article>)}</div>}
+          )}
         </section>
 
         <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
@@ -1692,7 +1895,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
               <Send className="size-5" />
             </span>
             <div>
-              <h2 className="font-bold text-white">
+              <h2 className="font-bold text-[#0B152B]">
                 إرسال عرض أو إشعار للعملاء
               </h2>
               <p className="mt-1 text-[11px] text-[#5D7183]">

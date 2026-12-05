@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -114,22 +114,17 @@ describe("MerchantMarketplace retry and product images", () => {
     render(<MerchantMarketplace />);
 
     const productImage = await screen.findByRole("img", { name: "منتج تجريبي" }) as HTMLImageElement;
-    const originalSource = productImage.getAttribute("src");
-    vi.useFakeTimers();
     fireEvent.error(productImage);
-
-    expect(screen.getByRole("img", { name: "منتج تجريبي" })).toBeTruthy();
-    expect(screen.queryByRole("img", { name: "لا توجد صورة للمنتج" })).toBeNull();
-    expect(productImage.getAttribute("src")).toBe(originalSource);
-
-    await vi.advanceTimersByTimeAsync(899);
-    expect(productImage.getAttribute("src")).toBe(originalSource);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1);
+    expect(screen.getByText("متجر تجريبي", { selector: ".mkt-image-fallback span" })).toBeTruthy();
+    expect(mocks.getSignedProductImage).toHaveBeenCalledWith("store-1/image.jpg", 400, true);
+    const retried = await waitFor(() => {
+      const img = screen.getByRole("img", { name: "منتج تجريبي" });
+      expect(img.getAttribute("src")).toBe("https://example.test/image.jpg");
+      return img;
     });
-    expect(mocks.getSignedProductImage).toHaveBeenCalledWith("store-1/image.jpg", 800, true);
-    vi.useRealTimers();
-    await waitFor(() => expect(productImage.getAttribute("src")).toBe("https://example.test/image.jpg"));
+    fireEvent.error(retried);
+    expect(screen.getByText("متجر تجريبي", { selector: ".mkt-image-fallback span" })).toBeTruthy();
+    expect(mocks.getSignedProductImage).toHaveBeenCalledTimes(1);
     expect(screen.getAllByText("السوق الشامل").length).toBeGreaterThan(0);
   });
 });
@@ -192,8 +187,8 @@ it("opens the new quick view with stock controls and product details", async () 
   expect(screen.getByText("-33%")).toBeTruthy();
   expect(screen.getAllByText("السوق الشامل").length).toBeGreaterThan(0);
   expect(screen.getByText("المتوفر ٢ قطعة")).toBeTruthy();
-  // The product description appears both on the card and in Quick View.
-  expect(screen.getAllByText("تفاصيل المنتج")).toHaveLength(2);
+  // The full product description appears only in Quick View, not on the card.
+  expect(screen.getAllByText("تفاصيل المنتج")).toHaveLength(1);
   expect(mocks.getSignedProductImage).not.toHaveBeenCalled();
   expect(screen.queryByText("وصف المنتج")).toBeNull();
   expect(screen.getAllByText("100 YER").length).toBe(1);
@@ -251,4 +246,36 @@ it("shows the selected store name in the compact header and removes the old head
   expect(screen.queryByText("تسوّق من متاجرنا المحلية")).toBeNull();
   expect(screen.queryByText("منتجات مختارة من تجار السوق الشامل")).toBeNull();
   expect(screen.queryByText("بوابة التاجر")).toBeNull();
+});
+
+const paginationProducts = Array.from({ length: 11 }, (_, index) => ({
+  id: `pagination-${index}`, store_id: "store-1", title: `قطعة ${index + 1}`,
+  description: "", category: "عام", price: 100, currency: "YER", stock: 2,
+  image_path: "", image_url: null, status: "approved",
+  store: { id: "store-1", name: "متجر", city: "صنعاء", contact_phone: "" },
+}));
+
+it("paginates products in groups of 10 without losing the remaining product", async () => {
+  mocks.useSWR.mockImplementation((key: unknown) => key === "merchant-marketplace"
+    ? { data: paginationProducts, isLoading: false, mutate: mocks.mutate }
+    : { data: null, isLoading: false, mutate: vi.fn() });
+  render(<MerchantMarketplace />);
+  expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(10);
+  expect(screen.queryByRole("button", { name: "أضف قطعة 11 للسلة" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "الصفحة التالية" }));
+  expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "أضف قطعة 11 للسلة" })).toBeTruthy();
+  fireEvent.change(screen.getByPlaceholderText("ابحث باسم القطعة، اللون أو المقاس..."), { target: { value: "قطعة 1" } });
+  await waitFor(() => expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(3));
+});
+
+it("uses a default image when a product has no image link", () => {
+  mocks.useSWR.mockImplementation((key: unknown) => key === "merchant-marketplace"
+    ? { data: paginationProducts.slice(0, 1), isLoading: false, mutate: mocks.mutate }
+    : { data: null, isLoading: false, mutate: vi.fn() });
+  render(<MerchantMarketplace />);
+  const fallback = screen.getByRole("img", { name: "قطعة 1" });
+  expect(fallback.classList.contains("mkt-image-fallback")).toBe(true);
+  expect(fallback.textContent?.trim().length).toBeGreaterThan(0);
+  expect(mocks.getSignedProductImage).not.toHaveBeenCalled();
 });
