@@ -227,5 +227,5 @@
   .mkt-image-fallback { font-size: 13.5px; padding: 12px; }
 }
 /* Keep the chat robot away from card buttons on the marketplace */
-body:has(main.mkt) .chatbot { top: 96px; bottom: auto; right: max(12px, env(safe-area-inset-right)); left: auto; }
+body:has(main.mkt) .chatbot { top: 168px; bottom: auto; right: max(12px, env(safe-area-inset-right)); left: auto; }
 body:has(main.mkt) .mkt-main { padding-bottom: 32px; }
