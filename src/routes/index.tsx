@@ -73,43 +73,24 @@ export const Route = createFileRoute("/")({
         content:
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
-<<<<<<< HEAD
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "السوق الشامل" },
       { property: "og:locale", content: "ar_YE" },
       { property: "og:url", content: "https://alsouq-alshamel.vercel.app/" },
-      {
-        property: "og:title",
-        content: "السوق الشامل | وسيط الشراء والاستيراد المعتمد في اليمن",
-      },
-=======
       { property: "og:title", content: "السوق الشامل | وسيط الشراء والاستيراد المعتمد في اليمن" },
->>>>>>> origin/main
       {
         property: "og:description",
         content:
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
-<<<<<<< HEAD
       {
         property: "og:image",
         content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
-=======
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/" },
-      {
-        property: "og:image",
-        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
->>>>>>> origin/main
       },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:image",
-<<<<<<< HEAD
         content: "https://alsouq-alshamel.vercel.app/al-shamel-logo.jpeg",
-=======
-        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
->>>>>>> origin/main
       },
     ],
     links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/" }],
