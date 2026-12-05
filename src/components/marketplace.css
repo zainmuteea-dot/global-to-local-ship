@@ -227,5 +227,15 @@
   .mkt-image-fallback { font-size: 13.5px; padding: 12px; }
 }
 /* Keep the chat robot away from card buttons on the marketplace */
-body:has(main.mkt) .chatbot { top: 168px; bottom: auto; right: max(12px, env(safe-area-inset-right)); left: auto; }
+body:has(main.mkt) .chatbot { top: 80px; bottom: auto; right: 16px; left: auto; transform: none; }
 body:has(main.mkt) .mkt-main { padding-bottom: 32px; }
+/* Fixed-height cards (420px) with the add button pinned to the card bottom */
+.mkt-grid { align-items: start; }
+.mkt-card { position: relative; height: 420px; min-height: 420px; max-height: 420px; }
+.mkt-body { padding-bottom: 52px !important; overflow: hidden; }
+.mkt .mkt-add-button { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: 100%; height: 44px; min-height: 44px; margin: 0; border-radius: 0; }
+@media (min-width: 761px) {
+  .mkt-media { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
+  .mkt .mkt-body { flex: 0 0 auto; }
+  .mkt .mkt-price-divider { margin-top: 8px; }
+}
