@@ -1,23 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-const HOLD_MS = 1400;
-const FADE_MS = 300;
+const HOLD_MS = 500;
+const FADE_MS = 200;
+const SEEN_KEY = "shamel-splash-seen";
 
 type SplashPhase = "visible" | "fading" | "hidden";
 
+function readHasSeenSplash() {
+  try {
+    return window.sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeToNothing() {
+  return () => {};
+}
+
 export function SplashScreen() {
+  // Server render omits the splash; the client decides after hydration so returning visitors never see it.
+  const shouldShow = useSyncExternalStore(
+    subscribeToNothing,
+    () => !readHasSeenSplash(),
+    () => false,
+  );
   const [phase, setPhase] = useState<SplashPhase>("visible");
 
   useEffect(() => {
+    if (!shouldShow) return;
+    try {
+      window.sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // Storage can be blocked (private mode); the splash then shows on each load.
+    }
     const fadeTimer = window.setTimeout(() => setPhase("fading"), HOLD_MS);
     const hideTimer = window.setTimeout(() => setPhase("hidden"), HOLD_MS + FADE_MS);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(hideTimer);
     };
-  }, []);
+  }, [shouldShow]);
 
-  if (phase === "hidden") return null;
+  if (!shouldShow || phase === "hidden") return null;
 
   return (
     <div
