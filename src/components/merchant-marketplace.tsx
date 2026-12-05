@@ -452,6 +452,11 @@ function ProductCard({
   return (
     <article className="mkt-card">
       <div ref={imageContainerRef} className="mkt-media">
+        {imageUrl === PRODUCT_PLACEHOLDER ? (
+          <div className="mkt-image-fallback" role="img" aria-label={product.title}>
+            <span>{product.store?.name || "السوق الشامل"}</span>
+          </div>
+        ) : (
           <img
             src={imageUrl}
             alt={product.title}
@@ -463,6 +468,7 @@ function ProductCard({
             fetchPriority={priority ? "high" : "auto"}
             onError={retryImage}
           />
+        )}
         <div className="mkt-badges">
           <span className="mkt-b-fast">فوري ⚡</span>
           <span className={`mkt-b-stock ${product.stock < 1 ? "off" : ""}`}>
@@ -478,7 +484,6 @@ function ProductCard({
 
       <div className="mkt-body">
         <h3 className="mkt-name" title={product.title}>{product.title}</h3>
-        <p className="mkt-description">{product.description || ""}</p>
         <div className="mkt-meta" aria-label="لون المنتج وتصنيفه">
           {colorLabel ? (
             <span className="mkt-color-chip">
@@ -490,18 +495,20 @@ function ProductCard({
         </div>
         <div className="mkt-price-divider" aria-hidden="true" />
         <div className="mkt-pricing">
-          <span className={`mkt-stock-txt ${product.stock < 1 ? "is-out" : ""}`}>
-            <i aria-hidden="true" />{product.stock > 0 ? "متوفر" : "نفد المخزون"}
-          </span>
           <div className="mkt-price">
-            <div className="mkt-was" dir="ltr">
-              {hasOldPrice && <s>{Number(product.old_price).toLocaleString("en-US")} {currencyText}</s>}
-              {discountPercent > 0 && <span className="mkt-off">-{discountPercent}%</span>}
-            </div>
             <div className="mkt-now" dir="ltr">
               <b>{priceText}</b><span>{currencyText}</span>
             </div>
+            {(hasOldPrice || discountPercent > 0) && (
+              <div className="mkt-was" dir="ltr">
+                {hasOldPrice && <s>{Number(product.old_price).toLocaleString("en-US")} {currencyText}</s>}
+                {discountPercent > 0 && <span className="mkt-off">-{discountPercent}%</span>}
+              </div>
+            )}
           </div>
+          <span className={`mkt-stock-txt ${product.stock < 1 ? "is-out" : ""}`}>
+            <i aria-hidden="true" />{product.stock > 0 ? "متوفر" : "نفد المخزون"}
+          </span>
         </div>
         <div className="mkt-seller">🏠 السوق الشامل</div>
         <Button variant="ghost" onClick={() => onAdd(cardImageUrl)} disabled={product.stock < 1} aria-label={`أضف ${product.title} للسلة`} className="mkt-add-button">

@@ -208,3 +208,24 @@
 .mkt-add-button:hover { background: var(--mkt-brown); color: var(--mkt-card); }
 .mkt-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 24px auto 0; color: var(--mkt-brown); }
 .mkt-pagination button { background: var(--mkt-card); color: var(--mkt-brown); }
+
+/* Marketplace card fixes: store-name image fallback, 2-line titles, stacked prices, pinned add button */
+.mkt-image-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(145deg,#E4E6EA,#CDD1D7); color: #4B5563; font-size: 15px; font-weight: 800; line-height: 1.4; text-align: center; }
+.mkt-image-fallback span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.mkt-grid { align-items: stretch; }
+.mkt-card { height: 100%; }
+.mkt-body { flex: 1 1 auto; }
+.mkt .mkt-name { height: 50px; min-height: 50px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; }
+.mkt-pricing { min-height: 0; padding-top: 8px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 4px; }
+.mkt-price { width: 100%; align-items: flex-start; gap: 3px; }
+.mkt-now { justify-content: flex-start; }
+.mkt-was { flex-wrap: nowrap; justify-content: flex-start; gap: 6px; white-space: nowrap; }
+.mkt-stock-txt { padding-bottom: 0; }
+.mkt-add-button { flex: none; white-space: nowrap; margin-top: 10px; }
+@media (max-width: 760px) {
+  .mkt .mkt-name { height: 44px; min-height: 44px; }
+  .mkt-image-fallback { font-size: 13.5px; padding: 12px; }
+}
+/* Keep the chat robot away from card buttons on the marketplace */
+body:has(main.mkt) .chatbot { top: 96px; bottom: auto; right: max(12px, env(safe-area-inset-right)); left: auto; }
+body:has(main.mkt) .mkt-main { padding-bottom: 32px; }

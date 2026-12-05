@@ -115,11 +115,15 @@ describe("MerchantMarketplace retry and product images", () => {
 
     const productImage = await screen.findByRole("img", { name: "منتج تجريبي" }) as HTMLImageElement;
     fireEvent.error(productImage);
-    expect(productImage.getAttribute("src")).toBe("/marketplace-product-placeholder.svg");
+    expect(screen.getByText("متجر تجريبي", { selector: ".mkt-image-fallback span" })).toBeTruthy();
     expect(mocks.getSignedProductImage).toHaveBeenCalledWith("store-1/image.jpg", 400, true);
-    await waitFor(() => expect(productImage.getAttribute("src")).toBe("https://example.test/image.jpg"));
-    fireEvent.error(productImage);
-    expect(productImage.getAttribute("src")).toBe("/marketplace-product-placeholder.svg");
+    const retried = await waitFor(() => {
+      const img = screen.getByRole("img", { name: "منتج تجريبي" });
+      expect(img.getAttribute("src")).toBe("https://example.test/image.jpg");
+      return img;
+    });
+    fireEvent.error(retried);
+    expect(screen.getByText("متجر تجريبي", { selector: ".mkt-image-fallback span" })).toBeTruthy();
     expect(mocks.getSignedProductImage).toHaveBeenCalledTimes(1);
     expect(screen.getAllByText("السوق الشامل").length).toBeGreaterThan(0);
   });
@@ -183,8 +187,8 @@ it("opens the new quick view with stock controls and product details", async () 
   expect(screen.getByText("-33%")).toBeTruthy();
   expect(screen.getAllByText("السوق الشامل").length).toBeGreaterThan(0);
   expect(screen.getByText("المتوفر ٢ قطعة")).toBeTruthy();
-  // The product description appears both on the card and in Quick View.
-  expect(screen.getAllByText("تفاصيل المنتج")).toHaveLength(2);
+  // The full product description appears only in Quick View, not on the card.
+  expect(screen.getAllByText("تفاصيل المنتج")).toHaveLength(1);
   expect(mocks.getSignedProductImage).not.toHaveBeenCalled();
   expect(screen.queryByText("وصف المنتج")).toBeNull();
   expect(screen.getAllByText("100 YER").length).toBe(1);
@@ -270,6 +274,8 @@ it("uses a default image when a product has no image link", () => {
     ? { data: paginationProducts.slice(0, 1), isLoading: false, mutate: mocks.mutate }
     : { data: null, isLoading: false, mutate: vi.fn() });
   render(<MerchantMarketplace />);
-  expect(screen.getByRole("img", { name: "قطعة 1" }).getAttribute("src")).toBe("/marketplace-product-placeholder.svg");
+  const fallback = screen.getByRole("img", { name: "قطعة 1" });
+  expect(fallback.classList.contains("mkt-image-fallback")).toBe(true);
+  expect(fallback.textContent?.trim().length).toBeGreaterThan(0);
   expect(mocks.getSignedProductImage).not.toHaveBeenCalled();
 });
