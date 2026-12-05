@@ -14,6 +14,8 @@ import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { MobileBottomNav, shouldShowMobileNav } from "../components/mobile-bottom-nav";
+import { SplashScreen } from "../components/splash-screen";
 const ChatBot = lazy(() =>
   import("../components/chat-bot").then(({ ChatBot: component }) => ({ default: component })),
 );
@@ -81,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       {
         name: "google-site-verification",
         content: "e43HaNm6Nw7Li0G67_9WqpLsRU3ZBrlXgH0LC8vb9bE",
@@ -97,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "theme-color", content: "#8b4a2e" },
+      { name: "theme-color", content: "#0F4C81" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -109,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "512x512" },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "apple-touch-icon", href: "/favicon.png", sizes: "512x512" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -177,6 +179,8 @@ function RedirectAdminsFromCustomerRoutes() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { pathname } = useLocation();
+  const showMobileNav = shouldShowMobileNav(pathname);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -186,8 +190,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SplashScreen />
       <RedirectAdminsFromCustomerRoutes />
-      <Outlet />
+      <div className={showMobileNav ? "pb-20 md:pb-0" : undefined}>
+        <Outlet />
+      </div>
+      <MobileBottomNav />
       <Suspense fallback={null}>
         <ChatBot />
       </Suspense>
