@@ -273,51 +273,19 @@ function EmployeesPage() {
     setAddError(null);
 
     try {
-      // 1. محاولة الإنشاء أولاً عبر RPC المباشرة إن كانت معرفة بقاعدة البيانات
-      let isCreated = false;
-      let rpcErrMessage: string | null = null;
-      try {
-        const { data: rpcData, error: rpcErr } = await callEmployeeRpc("admin_create_employee", {
-          _email: email,
-          _password: password,
-          _full_name: fullName,
-          _phone: phone || null,
-          _role: newRole,
-        });
+      const { data, error: invokeErr } = await supabase.functions.invoke("admin-create-employee", {
+        body: {
+          email,
+          password,
+          fullName,
+          phone: phone || null,
+          role: newRole,
+        },
+      });
 
-        if (!rpcErr && rpcData) {
-          isCreated = true;
-        } else if (rpcErr) {
-          rpcErrMessage = rpcErr.message;
-        }
-      } catch (e) {
-        rpcErrMessage = e instanceof Error ? e.message : "فشل RPC";
-      }
-
-      // 2. إذا لم تتوفر RPC، يتم استدعاء Edge Function الرسمية admin-create-employee
-      if (!isCreated) {
-        const { data, error: invokeErr } = await supabase.functions.invoke("admin-create-employee", {
-          body: {
-            email,
-            password,
-            fullName,
-            phone: phone || null,
-            role: newRole,
-          },
-        });
-
-        if (invokeErr) {
-          const detail = await getFunctionErrorMessage(invokeErr);
-          throw new Error(
-            rpcErrMessage ? ("تعذر إضافة الموظف: (" + rpcErrMessage + ") - " + detail) : detail,
-          );
-        }
-
-        if (data && typeof data === "object" && "error" in data && typeof (data as any).error === "string") {
-          throw new Error((data as any).error);
-        }
-
-        isCreated = true;
+      if (invokeErr) throw new Error(await getFunctionErrorMessage(invokeErr));
+      if (data && typeof data === "object" && "error" in data && typeof data.error === "string") {
+        throw new Error(data.error);
       }
 
       setShowAddModal(false);
@@ -815,7 +783,7 @@ function EmployeesPage() {
                           : canDeleteEmployees.error
                             ? "تعذر التحقق من صلاحية الحذف"
                             : !canDeleteEmployees.allowed
-                              ? "لا تملك صلاحية حذف حسابات الموظفين"
+                              ? "لا تملك ص��احية حذف حسابات الموظفين"
                               : employee.role === "admin"
                                 ? "حذف مشرف آخر يتطلب بقاء مشرف آخر على الأقل"
                                 : null;
