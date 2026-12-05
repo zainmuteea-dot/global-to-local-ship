@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { clearAppCaches } from "@/lib/clear-app-caches";
 
 export type DashboardStats = {
   activeShipments: number | null;
@@ -232,6 +233,7 @@ export function AdminDashboardShell({
       setLogoutLoading(false);
       return;
     }
+    await clearAppCaches();
     window.location.assign("/admin-login");
   };
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { clearAppCaches } from "@/lib/clear-app-caches";
 
 export const Route = createFileRoute("/my-account")({
   head: () => ({
@@ -363,6 +364,7 @@ export const MyAccountPage: React.FC<MyAccountProps> = ({
 
       // The application has a /login route; replace prevents returning to this
       // authenticated account page via the browser's Back button.
+      await clearAppCaches();
       window.location.replace("/login");
     } catch (error) {
       console.error("Sign out failed:", error);

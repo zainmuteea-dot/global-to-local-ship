@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { appDatabase } from "@/lib/app-database";
+import { clearAppCaches } from "@/lib/clear-app-caches";
 import { AlShamelLogo } from "./index";
 
 type DashboardNotification = {
@@ -379,6 +380,7 @@ export default function DashboardPage() {
       setNotifications([]);
       setReadNotificationIds(new Set());
       setIsNotifOpen(false);
+      await clearAppCaches();
       await navigate({ to: "/login", replace: true });
     } catch (error) {
       console.error("تعذر تسجيل الخروج:", error);
