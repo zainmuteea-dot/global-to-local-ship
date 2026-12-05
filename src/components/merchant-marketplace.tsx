@@ -9,12 +9,14 @@ import {
   Search,
   ShoppingBag,
   ArrowRight,
+  ArrowLeft,
   LockKeyhole,
   X,
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CartDrawer } from "./cart-drawer";
 import { CustomerNotificationBell } from "@/components/CustomerNotificationBell";
+import { Button } from "@/components/ui/button";
 import "./marketplace.css";
 import {
   getSignedProductImage,
@@ -46,6 +48,9 @@ function normalizeStoreLocator(value: string): string {
   }
 }
 
+const PRODUCT_PLACEHOLDER = "/marketplace-product-placeholder.svg";
+export const MARKETPLACE_PAGE_SIZE = 10;
+
 export function MerchantMarketplace() {
   const navigate = useNavigate();
   const {
@@ -58,6 +63,7 @@ export function MerchantMarketplace() {
     dedupingInterval: 20_000,
   });
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [selectedStoreId, setSelectedStoreId] = useState(() => {
@@ -179,6 +185,11 @@ export function MerchantMarketplace() {
       (!selectedCategory || product.category === selectedCategory)
     );
   });
+  const pageCount = Math.max(1, Math.ceil(visibleProducts.length / MARKETPLACE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageProducts = visibleProducts.slice((currentPage - 1) * MARKETPLACE_PAGE_SIZE, currentPage * MARKETPLACE_PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [search, selectedCategory, selectedStoreId]);
 
   return (
     <main dir="rtl" lang="ar" className="mkt">
@@ -258,7 +269,7 @@ export function MerchantMarketplace() {
         )}
         {isLoading ? (
           <div className="mkt-grid" aria-label="جارٍ تحميل المنتجات">
-            {Array.from({ length: 6 }, (_, index) => <div key={index} className="mkt-skeleton" />)}
+            {Array.from({ length: MARKETPLACE_PAGE_SIZE }, (_, index) => <div key={index} className="mkt-skeleton" />)}
           </div>
         ) : error ? (
           <div className="mkt-empty" role="alert">
@@ -275,18 +286,25 @@ export function MerchantMarketplace() {
           </div>
         ) : (
           <div className="mkt-grid">
-            {visibleProducts.map((product, index) => (
+            {pageProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                priority={index < 6}
-                onAdd={() => addProductToCart(product)}
+                priority={index < 4}
+                onAdd={(cardImageUrl) => addProductToCart({ ...product, image_url: cardImageUrl ?? product.image_url })}
                 onQuickView={(cardImageUrl) => openQuickView(product, cardImageUrl)}
               />
             ))}
           </div>
         )}
       </section>
+      {pageCount > 1 && (
+        <nav className="mkt-pagination" aria-label="صفحات المنتجات">
+          <Button variant="ghost" size="icon" aria-label="الصفحة السابقة" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}><ArrowRight /></Button>
+          <span aria-live="polite">{currentPage} / {pageCount}</span>
+          <Button variant="ghost" size="icon" aria-label="الصفحة التالية" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}><ArrowLeft /></Button>
+        </nav>
+      )}
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       <QuickViewDialog
@@ -355,12 +373,11 @@ function ProductCard({
 }: {
   product: MarketplaceProduct;
   priority: boolean;
-  onAdd: () => void;
+  onAdd: (cardImageUrl?: string) => void;
   onQuickView: (cardImageUrl?: string) => void;
 }) {
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
-  const retryTimerRef = useRef<number | null>(null);
-  const retryCountRef = useRef(0);
+  const retriedImageRef = useRef(false);
   const productWithImageAliases = product as MarketplaceProduct & {
     images?: Array<string | { url?: string; src?: string }>;
     image?: string | { url?: string; src?: string };
@@ -375,22 +392,23 @@ function ProductCard({
       ? productWithImageAliases.image
       : (productWithImageAliases.image?.url ?? productWithImageAliases.image?.src)) ||
     null;
-  const [imageUrl, setImageUrl] = useState<string | null>(directProductImage);
+  const [imageUrl, setImageUrl] = useState<string>(directProductImage?.trim() || PRODUCT_PLACEHOLDER);
   const discountPercent = getDiscountPercent(product);
   const colorLabel = readProductColor(product);
 
   useEffect(() => {
+    retriedImageRef.current = false;
+    setImageUrl(directProductImage?.trim() || PRODUCT_PLACEHOLDER);
     if (directProductImage) {
-      setImageUrl(directProductImage);
       return;
     }
     if (!product.image_path) return;
 
     let active = true;
     const loadImage = () => {
-      void getSignedProductImage(product.image_path, 800).then((url) => {
-        if (active && url) setImageUrl(url);
-      });
+      void getSignedProductImage(product.image_path, 400).then((url) => {
+        if (active) setImageUrl(url || PRODUCT_PLACEHOLDER);
+      }).catch(() => { if (active) setImageUrl(PRODUCT_PLACEHOLDER); });
     };
 
     if (priority || typeof IntersectionObserver === "undefined") {
@@ -417,27 +435,13 @@ function ProductCard({
     };
   }, [product.id, product.image_path, directProductImage, priority]);
 
-  useEffect(() => () => {
-    if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
-  }, []);
-
   const retryImage = () => {
-    if (retryCountRef.current >= 3) return;
-    retryCountRef.current += 1;
-    const delay = retryCountRef.current * 900;
-    retryTimerRef.current = window.setTimeout(() => {
-      if (product.image_path) {
-        void getSignedProductImage(product.image_path, 800, true).then((freshUrl) => {
-          if (freshUrl) {
-            setImageUrl(freshUrl);
-            return;
-          }
-          setImageUrl((current) => current ? addRetryQuery(current) : current);
-        });
-      } else {
-        setImageUrl((current) => current ? addRetryQuery(current) : current);
-      }
-    }, delay);
+    setImageUrl(PRODUCT_PLACEHOLDER);
+    if (retriedImageRef.current || !product.image_path) return;
+    retriedImageRef.current = true;
+    void getSignedProductImage(product.image_path, 400, true).then((url) => {
+      if (url) setImageUrl(url);
+    }).catch(() => { /* Keep the visible fallback when storage is unavailable. */ });
   };
 
   const cardImageUrl = imageUrl ?? undefined;
@@ -448,21 +452,17 @@ function ProductCard({
   return (
     <article className="mkt-card">
       <div ref={imageContainerRef} className="mkt-media">
-        {imageUrl ? (
           <img
             src={imageUrl}
             alt={product.title}
             width={331}
-            height={410}
+            height={331}
             className="mkt-product-image"
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             fetchPriority={priority ? "high" : "auto"}
             onError={retryImage}
           />
-        ) : (
-          <div role="img" aria-label="صورة المنتج غير متاحة" className="mkt-image-placeholder" />
-        )}
         <div className="mkt-badges">
           <span className="mkt-b-fast">فوري ⚡</span>
           <span className={`mkt-b-stock ${product.stock < 1 ? "off" : ""}`}>
@@ -472,9 +472,6 @@ function ProductCard({
         <div className="mkt-actions">
           <button type="button" onClick={() => onQuickView(cardImageUrl)} aria-label={`معاينة ${product.title}`} className="mkt-ra white">
             <Eye aria-hidden="true" className="size-5" />
-          </button>
-          <button type="button" onClick={onAdd} disabled={product.stock < 1} aria-label={`أضف ${product.title} للسلة`} className="mkt-ra brown">
-            <ShoppingBag aria-hidden="true" className="size-5" />
           </button>
         </div>
       </div>
@@ -507,19 +504,12 @@ function ProductCard({
           </div>
         </div>
         <div className="mkt-seller">🏠 السوق الشامل</div>
+        <Button variant="ghost" onClick={() => onAdd(cardImageUrl)} disabled={product.stock < 1} aria-label={`أضف ${product.title} للسلة`} className="mkt-add-button">
+          <ShoppingBag aria-hidden="true" /> إضافة للسلة
+        </Button>
       </div>
     </article>
   );
-}
-
-function addRetryQuery(source: string): string {
-  try {
-    const url = new URL(source, window.location.href);
-    url.searchParams.set("mkt_retry", String(Date.now()));
-    return url.toString();
-  } catch {
-    return source;
-  }
 }
 
 function QuickViewDialog({
@@ -536,11 +526,9 @@ function QuickViewDialog({
   onBuyNow: (product: MarketplaceProduct, quantity: number) => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const quickViewRetryCount = useRef(0);
 
   useEffect(() => {
     setCopied(false);
-    quickViewRetryCount.current = 0;
   }, [product?.id, open]);
 
   if (!product) return null;
@@ -585,9 +573,8 @@ function QuickViewDialog({
           </DialogPrimitive.Description>
 
           <div className="mkt-quick-view-image relative h-[380px] w-full overflow-hidden rounded-[16px] bg-[#eee7da]">
-            {product.image_url ? (
               <img
-                src={product.image_url}
+                src={product.image_url || PRODUCT_PLACEHOLDER}
                 alt={product.title}
                 width={600}
                 height={380}
@@ -597,17 +584,9 @@ function QuickViewDialog({
                 fetchPriority="high"
                 onError={(event) => {
                   const image = event.currentTarget;
-                  const attempts = quickViewRetryCount.current;
-                  if (attempts >= 3) return;
-                  quickViewRetryCount.current += 1;
-                  window.setTimeout(() => {
-                    image.src = addRetryQuery(image.src);
-                  }, (attempts + 1) * 900);
+                  if (image.getAttribute("src") !== PRODUCT_PLACEHOLDER) image.src = PRODUCT_PLACEHOLDER;
                 }}
               />
-            ) : (
-              <div role="img" aria-label="صورة المنتج غير متاحة" className="h-full w-full bg-[#F6EDDE]" />
-            )}
             <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#36543a] shadow-sm">
               <span className="size-2 rounded-full bg-emerald-500" /> جاهزة فوراً
             </span>

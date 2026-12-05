@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Marketplace cards resolve a visible fallback immediately for missing or failed images, reuse resolved images for the cart and quick view, and paginate filtered products in groups of ten; this prevents blank cards and lost products.
 - Cart checkout resolves account-scoped profile/address data before latest orders and local fallbacks, preserving edited fields; this prevents cross-account autofill and late requests overwriting user input.
 - Keep migration-backed database contracts absent from generated types in `src/lib/app-database.ts`, reusing the generated client and its RLS; generated schema refreshes must not erase optional app contracts.
 - Fund balances and admin revenue figures are derived from `finance_vouchers` rows (receipts minus payments, per fund and currency) via `src/lib/finance-vouchers.ts`; never hardcode balances, so accounting stays traceable to saved vouchers.

@@ -6,6 +6,10 @@ export const Route = createFileRoute("/marketplace")({
     meta: [
       { title: "سوق التجار | السوق الشامل" },
       { name: "description", content: "تصفح منتجات التجار المحليين واطلبها نقدًا عند الاستلام." },
+      { property: "og:title", content: "سوق التجار | السوق الشامل" },
+      { property: "og:description", content: "تصفح منتجات التجار المحليين واطلبها نقدًا عند الاستلام." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: MerchantMarketplace,
