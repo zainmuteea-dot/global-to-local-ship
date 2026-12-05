@@ -80,18 +80,18 @@ export const Route = createFileRoute("/")({
           "تسوق عالمياً من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك في اليمن.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://global-to-local-ship.lovable.app/" },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/" },
       {
         property: "og:image",
-        content: "https://global-to-local-ship.lovable.app/images/al-shamel-share.jpg",
+        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
       },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:image",
-        content: "https://global-to-local-ship.lovable.app/images/al-shamel-share.jpg",
+        content: "https://alsouq-alshamel.vercel.app/images/al-shamel-share.jpg",
       },
     ],
-    links: [{ rel: "canonical", href: "https://global-to-local-ship.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/" }],
   }),
   component: HomePage,
 });
