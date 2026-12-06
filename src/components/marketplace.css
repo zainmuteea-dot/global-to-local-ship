@@ -242,7 +242,7 @@ body:has(main.mkt) .mkt-main { padding-bottom: 32px; }
 .mkt-stock-txt { flex: none; font-size: 12.5px; white-space: nowrap; }
 .mkt .mkt-actions { bottom: 10px; inset-inline-end: 10px; gap: 8px; }
 .mkt .mkt-ra { width: 38px; height: 38px; }
-.mkt .mkt-image-fallback { padding: 12px 12px 64px 12px; }
+.mkt .mkt-image-fallback { padding: 24px 12px 12px 58px; }
 @media (max-width: 760px) {
   .mkt .mkt-name { font-size: 15px; line-height: 22px; height: 44px; min-height: 44px; }
   .mkt .mkt-ra { width: 36px; height: 36px; }
