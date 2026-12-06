@@ -248,25 +248,25 @@ it("shows the selected store name in the compact header and removes the old head
   expect(screen.queryByText("بوابة التاجر")).toBeNull();
 });
 
-const paginationProducts = Array.from({ length: 11 }, (_, index) => ({
+const paginationProducts = Array.from({ length: 13 }, (_, index) => ({
   id: `pagination-${index}`, store_id: "store-1", title: `قطعة ${index + 1}`,
   description: "", category: "عام", price: 100, currency: "YER", stock: 2,
   image_path: "", image_url: null, status: "approved",
   store: { id: "store-1", name: "متجر", city: "صنعاء", contact_phone: "" },
 }));
 
-it("paginates products in groups of 10 without losing the remaining product", async () => {
+it("paginates products in groups of 12 without losing the remaining product", async () => {
   mocks.useSWR.mockImplementation((key: unknown) => key === "merchant-marketplace"
     ? { data: paginationProducts, isLoading: false, mutate: mocks.mutate }
     : { data: null, isLoading: false, mutate: vi.fn() });
   render(<MerchantMarketplace />);
-  expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(10);
-  expect(screen.queryByRole("button", { name: "أضف قطعة 11 للسلة" })).toBeNull();
+  expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(12);
+  expect(screen.queryByRole("button", { name: "أضف قطعة 13 للسلة" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "الصفحة التالية" }));
   expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(1);
-  expect(screen.getByRole("button", { name: "أضف قطعة 11 للسلة" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "أضف قطعة 13 للسلة" })).toBeTruthy();
   fireEvent.change(screen.getByPlaceholderText("ابحث باسم القطعة، اللون أو المقاس..."), { target: { value: "قطعة 1" } });
-  await waitFor(() => expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(3));
+  await waitFor(() => expect(screen.getAllByRole("button", { name: /^أضف .* للسلة$/ })).toHaveLength(5));
 });
 
 it("uses a default image when a product has no image link", () => {
