@@ -229,13 +229,23 @@
 /* Keep the chat robot away from card buttons on the marketplace */
 body:has(main.mkt) .chatbot { top: 80px; bottom: auto; right: 16px; left: auto; transform: none; }
 body:has(main.mkt) .mkt-main { padding-bottom: 32px; }
-/* Fixed-height cards (420px) with the add button pinned to the card bottom */
-.mkt-grid { align-items: start; }
-.mkt-card { position: relative; height: 420px; min-height: 420px; max-height: 420px; }
-.mkt-body { padding-bottom: 52px !important; overflow: hidden; }
-.mkt .mkt-add-button { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: 100%; height: 44px; min-height: 44px; margin: 0; border-radius: 0; }
-@media (min-width: 761px) {
-  .mkt-media { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
-  .mkt .mkt-body { flex: 0 0 auto; }
-  .mkt .mkt-price-divider { margin-top: 8px; }
+/* 3-column marketplace grid: square image with eye + cart actions, compact body, phone = 2 columns */
+.mkt-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 12px !important; align-items: stretch; }
+.mkt-card { position: relative; height: 100%; }
+.mkt-media { aspect-ratio: 1 / 1 !important; flex: none; }
+.mkt-body { flex: 1 1 auto; padding: 10px 10px 10px !important; }
+.mkt .mkt-name { font-size: 19px; line-height: 24px; height: 48px; min-height: 48px; text-align: start; }
+.mkt-meta { justify-content: flex-start; }
+.mkt-price-divider { margin-top: auto; }
+.mkt-pricing { padding-top: 8px; flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-end !important; justify-content: space-between !important; gap: 6px; }
+.mkt-price { width: auto; min-width: 0; align-items: flex-start; gap: 2px; }
+.mkt-stock-txt { flex: none; font-size: 12.5px; white-space: nowrap; }
+.mkt .mkt-actions { bottom: 10px; inset-inline-end: 10px; gap: 8px; }
+@media (max-width: 760px) {
+  .mkt .mkt-name { font-size: 15px; line-height: 22px; height: 44px; min-height: 44px; }
+  .mkt .mkt-ra { width: 36px; height: 36px; }
+  .mkt .mkt-actions { bottom: 8px; inset-inline-end: 8px; gap: 6px; }
+}
+@media (max-width: 560px) {
+  .mkt-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
 }
