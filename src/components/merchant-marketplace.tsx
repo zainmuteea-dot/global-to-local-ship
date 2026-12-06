@@ -49,7 +49,7 @@ function normalizeStoreLocator(value: string): string {
 }
 
 const PRODUCT_PLACEHOLDER = "/marketplace-product-placeholder.svg";
-export const MARKETPLACE_PAGE_SIZE = 10;
+export const MARKETPLACE_PAGE_SIZE = 12;
 
 export function MerchantMarketplace() {
   const navigate = useNavigate();
@@ -290,7 +290,7 @@ export function MerchantMarketplace() {
               <ProductCard
                 key={product.id}
                 product={product}
-                priority={index < 4}
+                priority={index < 6}
                 onAdd={(cardImageUrl) => addProductToCart({ ...product, image_url: cardImageUrl ?? product.image_url })}
                 onQuickView={(cardImageUrl) => openQuickView(product, cardImageUrl)}
               />
@@ -479,6 +479,9 @@ function ProductCard({
           <button type="button" onClick={() => onQuickView(cardImageUrl)} aria-label={`معاينة ${product.title}`} className="mkt-ra white">
             <Eye aria-hidden="true" className="size-5" />
           </button>
+          <button type="button" onClick={() => onAdd(cardImageUrl)} disabled={product.stock < 1} aria-label={`أضف ${product.title} للسلة`} className="mkt-ra brown">
+            <ShoppingBag aria-hidden="true" className="size-5" />
+          </button>
         </div>
       </div>
 
@@ -496,24 +499,20 @@ function ProductCard({
         <div className="mkt-price-divider" aria-hidden="true" />
         <div className="mkt-pricing">
           <div className="mkt-price">
-            <div className="mkt-now" dir="ltr">
-              <b>{priceText}</b><span>{currencyText}</span>
-            </div>
             {(hasOldPrice || discountPercent > 0) && (
               <div className="mkt-was" dir="ltr">
                 {hasOldPrice && <s>{Number(product.old_price).toLocaleString("en-US")} {currencyText}</s>}
                 {discountPercent > 0 && <span className="mkt-off">-{discountPercent}%</span>}
               </div>
             )}
+            <div className="mkt-now" dir="ltr">
+              <b>{priceText}</b><span>{currencyText}</span>
+            </div>
           </div>
           <span className={`mkt-stock-txt ${product.stock < 1 ? "is-out" : ""}`}>
             <i aria-hidden="true" />{product.stock > 0 ? "متوفر" : "نفد المخزون"}
           </span>
         </div>
-        <div className="mkt-seller">🏠 السوق الشامل</div>
-        <Button variant="ghost" onClick={() => onAdd(cardImageUrl)} disabled={product.stock < 1} aria-label={`أضف ${product.title} للسلة`} className="mkt-add-button">
-          <ShoppingBag aria-hidden="true" /> إضافة للسلة
-        </Button>
       </div>
     </article>
   );
