@@ -63,6 +63,7 @@ import { Route as AccountProfileRouteImport } from './routes/account/profile'
 import { Route as AccountWalletRouteImport } from './routes/account/wallet'
 import { Route as AdminMerchantMarketRouteImport } from './routes/admin/merchant-market'
 import { Route as AdminMerchantsRouteImport } from './routes/admin/merchants'
+import { Route as AdminMobileAppRouteImport } from './routes/admin/mobile-app'
 import { Route as AdminOfferCardsRouteImport } from './routes/admin/offer-cards'
 import { Route as AdminOffersRouteImport } from './routes/admin/offers'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
@@ -348,6 +349,11 @@ const AdminMerchantsRoute = AdminMerchantsRouteImport.update({
   path: '/merchants',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMobileAppRoute = AdminMobileAppRouteImport.update({
+  id: '/mobile-app',
+  path: '/mobile-app',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOfferCardsRoute = AdminOfferCardsRouteImport.update({
   id: '/offer-cards',
   path: '/offer-cards',
@@ -474,6 +480,7 @@ export interface FileRoutesByFullPath {
   '/account/wallet': typeof AccountWalletRoute
   '/admin/merchant-market': typeof AdminMerchantMarketRoute
   '/admin/merchants': typeof AdminMerchantsRoute
+  '/admin/mobile-app': typeof AdminMobileAppRoute
   '/admin/offer-cards': typeof AdminOfferCardsRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -544,6 +551,7 @@ export interface FileRoutesByTo {
   '/account/wallet': typeof AccountWalletRoute
   '/admin/merchant-market': typeof AdminMerchantMarketRoute
   '/admin/merchants': typeof AdminMerchantsRoute
+  '/admin/mobile-app': typeof AdminMobileAppRoute
   '/admin/offer-cards': typeof AdminOfferCardsRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -615,6 +623,7 @@ export interface FileRoutesById {
   '/account/wallet': typeof AccountWalletRoute
   '/admin/merchant-market': typeof AdminMerchantMarketRoute
   '/admin/merchants': typeof AdminMerchantsRoute
+  '/admin/mobile-app': typeof AdminMobileAppRoute
   '/admin/offer-cards': typeof AdminOfferCardsRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -687,6 +696,7 @@ export interface FileRouteTypes {
     | '/account/wallet'
     | '/admin/merchant-market'
     | '/admin/merchants'
+    | '/admin/mobile-app'
     | '/admin/offer-cards'
     | '/admin/offers'
     | '/admin/orders'
@@ -757,6 +767,7 @@ export interface FileRouteTypes {
     | '/account/wallet'
     | '/admin/merchant-market'
     | '/admin/merchants'
+    | '/admin/mobile-app'
     | '/admin/offer-cards'
     | '/admin/offers'
     | '/admin/orders'
@@ -827,6 +838,7 @@ export interface FileRouteTypes {
     | '/account/wallet'
     | '/admin/merchant-market'
     | '/admin/merchants'
+    | '/admin/mobile-app'
     | '/admin/offer-cards'
     | '/admin/offers'
     | '/admin/orders'
@@ -1283,6 +1295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMerchantsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/mobile-app': {
+      id: '/admin/mobile-app'
+      path: '/mobile-app'
+      fullPath: '/admin/mobile-app'
+      preLoaderRoute: typeof AdminMobileAppRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/offer-cards': {
       id: '/admin/offer-cards'
       path: '/offer-cards'
@@ -1387,6 +1406,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminMerchantMarketRoute: typeof AdminMerchantMarketRoute
   AdminMerchantsRoute: typeof AdminMerchantsRoute
+  AdminMobileAppRoute: typeof AdminMobileAppRoute
   AdminOfferCardsRoute: typeof AdminOfferCardsRoute
   AdminOffersRoute: typeof AdminOffersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -1400,6 +1420,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminMerchantMarketRoute: AdminMerchantMarketRoute,
   AdminMerchantsRoute: AdminMerchantsRoute,
+  AdminMobileAppRoute: AdminMobileAppRoute,
   AdminOfferCardsRoute: AdminOfferCardsRoute,
   AdminOffersRoute: AdminOffersRoute,
   AdminOrdersRoute: AdminOrdersRoute,
