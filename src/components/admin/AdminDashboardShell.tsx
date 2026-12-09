@@ -26,6 +26,7 @@ import {
   Coins,
   Database,
   Settings,
+  Smartphone,
   Truck,
   Users,
   X,
@@ -134,6 +135,7 @@ const navItems = [
   { label: "الإشعارات", href: "/notifications", icon: Bell },
   { label: "إدارة سوق التجارة", href: "/admin/merchants", icon: Store },
   { label: "المنتجات الفورية", href: "/products/manage", icon: PackageOpen },
+  { label: "إعدادات تطبيق الجوال", href: "/admin/mobile-app", icon: Smartphone },
 ] as const;
 
 // روابط عملية من القائمة السابقة. أبقيتها منفصلة حتى لا تتأثر الاختصارات والأزرار الحالية.
@@ -151,11 +153,12 @@ const legacyNavItems = [
   { label: "الموردون", href: "/suppliers", icon: Users },
 ] as const;
 
-const quickActionHrefs = ["/admin/offers", "/admin-chat", "/notifications"] as const;
+const quickActionHrefs = ["/admin/offers", "/admin-chat", "/notifications", "/admin/mobile-app"] as const;
 const quickActionLabels: Record<(typeof quickActionHrefs)[number], string> = {
   "/admin/offers": "العروض والتخفيضات",
   "/admin-chat": "الشات",
   "/notifications": "الإشعارات",
+  "/admin/mobile-app": "إعدادات تطبيق الجوال",
 };
 
 function metricTone(tone: "blue" | "orange" | "green" | "purple") {
