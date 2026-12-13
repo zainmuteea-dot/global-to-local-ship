@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, ImagePlus, Loader2, Power, Save, Smartphone, Trash2, X } from "lucide-react";
 import { AdminRouteGuard } from "@/components/admin/AdminRouteGuard";
 import { supabase } from "@/integrations/supabase/client";
+import { InternationalProductsManager } from "@/components/admin/InternationalProductsManager";
 
 export const Route = createFileRoute("/admin/mobile-app")({
   head: () => ({
@@ -61,7 +62,35 @@ function safeColor(value: string) {
   return /^#[0-9a-f]{6}$/i.test(value) ? value : DEFAULTS.primary_color;
 }
 
+/**
+ * جدول الإنتاج أُنشئ بأسماء أعمدة مختلفة عن ترحيل المستودع
+ * (id رقمي، whatsapp، main_color، banner_image، is_active، بدون logo_url).
+ * الصفحة تكتشف الأسماء من الصف المحمّل وتكتب بنفس الأسماء.
+ */
+type Schema = { idValue: number | boolean; legacy: boolean; hasLogo: boolean };
+const LIVE_SCHEMA: Schema = { idValue: 1, legacy: true, hasLogo: false };
+
+function detectSchema(row: Record<string, unknown> | null): Schema {
+  if (!row) return LIVE_SCHEMA;
+  const legacy = "whatsapp" in row || "main_color" in row || "is_active" in row || "banner_image" in row;
+  return { idValue: (row["id"] as number | boolean) ?? (legacy ? 1 : true), legacy, hasLogo: "logo_url" in row };
+}
+
+function readRow(row: any): Settings {
+  return {
+    app_name: row.app_name ?? DEFAULTS.app_name,
+    logo_url: row.logo_url || null,
+    primary_color: row.primary_color ?? row.main_color ?? DEFAULTS.primary_color,
+    whatsapp_number: row.whatsapp_number ?? row.whatsapp ?? DEFAULTS.whatsapp_number,
+    banner_url: row.banner_url || row.banner_image || null,
+    delivery_fee: Number(row.delivery_fee ?? 0),
+    is_app_enabled: row.is_app_enabled ?? row.is_active ?? true,
+  };
+}
+
 function MobileAppSettingsPage() {
+  const [schema, setSchema] = useState<Schema>(LIVE_SCHEMA);
+  const [hasRow, setHasRow] = useState(false);
   const [form, setForm] = useState<Settings>({ ...DEFAULTS });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -73,20 +102,17 @@ function MobileAppSettingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const { data, error: queryError } = await db.from(TABLE).select("*").eq("id", true).maybeSingle();
+    const { data: rows, error: queryError } = await db.from(TABLE).select("*").limit(1);
+    const data = Array.isArray(rows) ? rows[0] ?? null : null;
     if (queryError) {
       setError(isMissingTableError(queryError) ? MISSING_TABLE_MESSAGE : `تعذر تحميل الإعدادات: ${queryError.message}`);
-    } else if (data) {
-      setForm({
-        app_name: data.app_name ?? DEFAULTS.app_name,
-        logo_url: data.logo_url ?? null,
-        primary_color: data.primary_color ?? DEFAULTS.primary_color,
-        whatsapp_number: data.whatsapp_number ?? DEFAULTS.whatsapp_number,
-        banner_url: data.banner_url ?? null,
-        delivery_fee: Number(data.delivery_fee ?? 0),
-        is_app_enabled: data.is_app_enabled ?? true,
-      });
-      setUpdatedAt(data.updated_at ?? null);
+    } else {
+      setSchema(detectSchema(data));
+      setHasRow(Boolean(data));
+      if (data) {
+        setForm(readRow(data));
+        setUpdatedAt(data.updated_at ?? null);
+      }
     }
     setLoading(false);
   }, []);
@@ -144,31 +170,44 @@ function MobileAppSettingsPage() {
     if (!Number.isFinite(fee) || fee < 0) return setError("رسوم التوصيل يجب أن تكون رقمًا صفرًا أو أكثر.");
 
     setSaving(true);
-    const { data: userData } = await supabase.auth.getUser();
-    const payload = {
-      id: true,
-      app_name: appName,
-      logo_url: next.logo_url,
-      primary_color: color,
-      whatsapp_number: whatsapp,
-      banner_url: next.banner_url,
-      delivery_fee: fee,
-      is_app_enabled: next.is_app_enabled,
-      updated_by: userData.user?.id ?? null,
-      updated_at: new Date().toISOString(),
-    };
-    const { data, error: saveError } = await db
-      .from(TABLE)
-      .upsert(payload, { onConflict: "id" })
-      .select("updated_at")
-      .maybeSingle();
+    const updated = new Date().toISOString();
+    let payload: Record<string, unknown>;
+    if (schema.legacy) {
+      payload = {
+        app_name: appName,
+        main_color: color,
+        whatsapp,
+        banner_image: next.banner_url ?? "",
+        delivery_fee: fee,
+        is_active: next.is_app_enabled,
+        updated_at: updated,
+      };
+    } else {
+      const { data: userData } = await supabase.auth.getUser();
+      payload = {
+        app_name: appName,
+        primary_color: color,
+        whatsapp_number: whatsapp,
+        banner_url: next.banner_url,
+        delivery_fee: fee,
+        is_app_enabled: next.is_app_enabled,
+        updated_by: userData.user?.id ?? null,
+        updated_at: updated,
+      };
+    }
+    if (schema.hasLogo) payload["logo_url"] = next.logo_url;
+    const query = hasRow
+      ? db.from(TABLE).update(payload).eq("id", schema.idValue)
+      : db.from(TABLE).insert({ id: schema.idValue, ...payload });
+    const { data, error: saveError } = await query.select("updated_at").maybeSingle();
+    if (!saveError) setHasRow(true);
     setSaving(false);
     if (saveError) {
       setError(isMissingTableError(saveError) ? MISSING_TABLE_MESSAGE : `تعذر حفظ الإعدادات: ${saveError.message}`);
       return;
     }
     setForm({ ...next, app_name: appName, primary_color: color, whatsapp_number: whatsapp, delivery_fee: fee });
-    setUpdatedAt(data?.updated_at ?? payload.updated_at);
+    setUpdatedAt(data?.updated_at ?? updated);
     setNotice(
       override && "is_app_enabled" in override
         ? next.is_app_enabled
@@ -274,7 +313,13 @@ function MobileAppSettingsPage() {
                   </div>
                 </div>
 
-                <ImageField label="شعار التطبيق" value={form.logo_url} uploading={uploading === "logo_url"} square onPick={(file) => void uploadImage("logo_url", file)} onClear={() => setForm((c) => ({ ...c, logo_url: null }))} />
+                {schema.hasLogo ? (
+                  <ImageField label="شعار التطبيق" value={form.logo_url} uploading={uploading === "logo_url"} square onPick={(file) => void uploadImage("logo_url", file)} onClear={() => setForm((c) => ({ ...c, logo_url: null }))} />
+                ) : (
+                  <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs font-bold text-slate-500">
+                    شعار التطبيق: جدول الإعدادات الحالي في قاعدة البيانات لا يحتوي على عمود للشعار، فلا يمكن حفظه الآن.
+                  </p>
+                )}
                 <ImageField label="صورة البانر الرئيسي" value={form.banner_url} uploading={uploading === "banner_url"} onPick={(file) => void uploadImage("banner_url", file)} onClear={() => setForm((c) => ({ ...c, banner_url: null }))} />
 
                 <div className="rounded-2xl p-4 text-white" style={{ backgroundColor: safeColor(form.primary_color) }}>
@@ -294,6 +339,8 @@ function MobileAppSettingsPage() {
                   حفظ الإعدادات
                 </button>
               </form>
+
+              <InternationalProductsManager />
             </>
           )}
         </div>
