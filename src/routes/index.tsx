@@ -64,6 +64,46 @@ const notificationIcon = (type: string) => {
   return Bell;
 };
 
+/* بيانات Schema (JSON-LD) تعرّف محركات البحث بالنشاط وشعاره ووسائل التواصل */
+const SITE_URL = "https://alsouq-alshamel.vercel.app";
+const SITE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "السوق الشامل",
+      alternateName: "AL SHAMEL SHOPPING",
+      url: `${SITE_URL}/`,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/al-shamel-logo.jpeg`,
+      },
+      image: `${SITE_URL}/al-shamel-logo.jpeg`,
+      description:
+        "وسيط الشراء والاستيراد المعتمد في اليمن: تسوق من شي إن وأمازون وعلي إكسبريس وتيمو وترينديول واستلم عند باب بيتك.",
+      areaServed: { "@type": "Country", name: "اليمن" },
+      sameAs: ["https://www.facebook.com/profile.php?id=61594445470661", "https://wa.me/967772399744"],
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+967772399744",
+        contactType: "customer service",
+        areaServed: "YE",
+        availableLanguage: ["ar"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: "السوق الشامل",
+      alternateName: "AL SHAMEL SHOPPING",
+      inLanguage: "ar",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -94,6 +134,7 @@ export const Route = createFileRoute("/")({
       },
     ],
     links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/" }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(SITE_SCHEMA) }],
   }),
   component: HomePage,
 });
@@ -1056,3 +1097,4 @@ export function HomePage() {
 }
 
 export default HomePage;
+
