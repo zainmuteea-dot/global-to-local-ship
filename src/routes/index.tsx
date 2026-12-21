@@ -632,12 +632,12 @@ export function HomePage() {
   };
 
   const platforms = [
-    { name: "SHEIN", style: "shein" },
-    { name: "AliExpress", style: "aliexpress" },
-    { name: "Amazon", style: "amazon" },
-    { name: "eBay", style: "ebay" },
-    { name: "TEMU", style: "temu" },
-    { name: "noon", style: "noon" },
+    { name: "SHEIN", style: "shein", domain: "shein.com" },
+    { name: "AliExpress", style: "aliexpress", domain: "aliexpress.com" },
+    { name: "Amazon", style: "amazon", domain: "amazon.com" },
+    { name: "eBay", style: "ebay", domain: "ebay.com" },
+    { name: "TEMU", style: "temu", domain: "temu.com" },
+    { name: "noon", style: "noon", domain: "noon.com" },
   ];
 
   return (
@@ -1002,6 +1002,15 @@ export function HomePage() {
               aria-label={`اطلب الآن من ${platform.name}`}
               className={`als-store-tile als-store-tile--${platform.style} flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[24px] px-2 py-3 text-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300`}
             >
+              <img
+                src={`https://www.google.com/s2/favicons?domain=${platform.domain}&sz=64`}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={(event) => { event.currentTarget.style.display = "none"; }}
+                className="size-8 rounded-lg object-contain sm:size-9"
+              />
               {platform.style === "ebay" ? (
                 <span className="als-store-wordmark als-store-ebay text-3xl sm:text-4xl" aria-hidden="true">
                   <span>e</span><span>b</span><span>a</span><span>y</span>
