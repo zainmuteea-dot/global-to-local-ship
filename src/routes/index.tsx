@@ -632,11 +632,12 @@ export function HomePage() {
   };
 
   const platforms = [
-    { name: "TEMU", temu: true },
-    { name: "Trendyol" },
-    { name: "SHEIN" },
-    { name: "Amazon" },
-    { name: "AliExpress" },
+    { name: "SHEIN", style: "shein" },
+    { name: "AliExpress", style: "aliexpress" },
+    { name: "Amazon", style: "amazon" },
+    { name: "eBay", style: "ebay" },
+    { name: "TEMU", style: "temu" },
+    { name: "noon", style: "noon" },
   ];
 
   return (
@@ -701,39 +702,50 @@ export function HomePage() {
   .als-welcome-item:first-child { display: block; width: 100%; text-align: center; }
 }
 
-/* بطاقات المتاجر: زجاج واضح مع لمعة خفيفة */
+/* بطاقات المتاجر مصممة كأيقونات تطبيق مربعة بهوية كل متجر. */
 .als-store-tile {
   isolation: isolate;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.055));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 26px rgba(0, 0, 0, 0.2);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 22px rgba(3, 21, 41, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 220ms ease, box-shadow 220ms ease;
 }
 .als-store-tile:hover {
-  border-color: rgba(125, 211, 252, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 34px rgba(2, 132, 199, 0.25);
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 13px 28px rgba(3, 21, 41, 0.3);
 }
-.als-store-tile--temu {
-  border-color: rgba(255, 122, 0, 0.62);
-  background: linear-gradient(145deg, rgba(255, 122, 0, 0.3), rgba(255, 255, 255, 0.07));
+.als-store-tile--shein { background: #111111; color: #ffffff; }
+.als-store-tile--aliexpress { background: #ffffff; color: #e94b35; }
+.als-store-tile--amazon { background: #131f2a; color: #ffffff; }
+.als-store-tile--ebay { background: #ffffff; color: #222222; }
+.als-store-tile--temu { background: linear-gradient(135deg, #ff6a00 0%, #f13774 48%, #7a37cf 100%); color: #ffffff; }
+.als-store-tile--noon { background: #ffe500; color: #171717; }
+.als-store-wordmark { font-weight: 900; line-height: 1; letter-spacing: -0.06em; }
+.als-store-amazon-smile {
+  position: relative;
+  display: block;
+  width: 3.3rem;
+  height: 0.62rem;
+  margin: 0.2rem auto 0;
+  border-bottom: 3px solid #ff9900;
+  border-radius: 0 0 60% 55%;
+  transform: rotate(-4deg);
 }
-.als-store-tile--temu:hover {
-  border-color: rgba(255, 170, 80, 0.9);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 34px rgba(249, 115, 22, 0.3);
+.als-store-amazon-smile::after {
+  position: absolute;
+  right: -1px;
+  bottom: -4px;
+  content: "›";
+  color: #ff9900;
+  font-size: 1.05rem;
+  line-height: 0.6;
+  transform: rotate(20deg);
 }
-.als-store-shine {
-  z-index: 1;
-  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
-  transform: translateX(-120%);
-  transition: transform 700ms ease;
-}
-.als-store-tile:hover .als-store-shine {
-  transform: translateX(120%);
-}
+.als-store-ebay span:nth-child(1) { color: #e53238; }
+.als-store-ebay span:nth-child(2) { color: #0064d2; }
+.als-store-ebay span:nth-child(3) { color: #f5af02; }
+.als-store-ebay span:nth-child(4) { color: #86b817; }
 @media (prefers-reduced-motion: reduce) {
-  .als-store-tile, .als-store-shine { transition: none; }
+  .als-store-tile { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -980,29 +992,35 @@ export function HomePage() {
           <span className="w-8 h-0.5 bg-orange-400 rounded-full" />
         </p>
         <div
-          className="mx-auto grid max-w-[750px] grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 py-5"
+          className="mx-auto grid max-w-3xl grid-cols-3 gap-3 py-5 sm:grid-cols-6 sm:gap-4"
           dir="ltr"
         >
-          {platforms.map((p) => (
+          {platforms.map((platform) => (
             <a
-              key={p.name}
+              key={platform.name}
               href="/new-order"
-              aria-label={`اطلب الآن من ${p.name}`}
-              className={`als-store-tile group relative flex h-[90px] sm:h-[130px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-[22px] transition-transform duration-300 hover:scale-105 ${
-                p.temu ? "als-store-tile--temu" : ""
-              }`}
+              aria-label={`اطلب الآن من ${platform.name}`}
+              className={`als-store-tile als-store-tile--${platform.style} flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[24px] px-2 py-3 text-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300`}
             >
-              <span className="pointer-events-none absolute inset-0 rounded-[22px] als-store-shine" />
-              <span
-                className="relative z-10 text-lg sm:text-[22px] text-white"
-                style={{
-                  fontWeight: 800,
-                  letterSpacing: "-0.5px",
-                  textShadow: "0 2px 12px rgba(0,0,0,0.6)",
-                }}
-              >
-                {p.name}
-              </span>
+              {platform.style === "ebay" ? (
+                <span className="als-store-wordmark als-store-ebay text-3xl sm:text-4xl" aria-hidden="true">
+                  <span>e</span><span>b</span><span>a</span><span>y</span>
+                </span>
+              ) : platform.style === "amazon" ? (
+                <span className="flex flex-col items-center" aria-hidden="true">
+                  <span className="als-store-wordmark text-[1.65rem] sm:text-3xl">amazon</span>
+                  <span className="als-store-amazon-smile" />
+                </span>
+              ) : platform.style === "aliexpress" ? (
+                <span className="als-store-wordmark text-[1.35rem] sm:text-2xl">AliExpress</span>
+              ) : platform.style === "noon" ? (
+                <span className="als-store-wordmark text-3xl sm:text-4xl">noon</span>
+              ) : (
+                <span className={`als-store-wordmark ${platform.style === "shein" ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+                  {platform.name}
+                </span>
+              )}
+              <span className="text-[10px] font-bold opacity-85 sm:text-xs" aria-hidden="true">اطلب الآن</span>
             </a>
           ))}
         </div>
