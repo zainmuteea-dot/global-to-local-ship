@@ -438,9 +438,9 @@ export function TrackPage() {
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0F4C81] to-[#0284C7] text-white flex items-center justify-center shadow-xs">
                 <Search className="w-4 h-4" />
               </div>
-              <h2 className="text-base sm:text-lg font-black text-[#0F4C81]">
+              <h1 className="text-base sm:text-lg font-black text-[#0F4C81]">
                 استعلام وتتبع الشحنة
-              </h2>
+              </h1>
             </div>
             <span className="text-[11px] font-black text-[#EA580C] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">
               تحديث مباشر تلقائي ✨
@@ -779,6 +779,13 @@ export function TrackPage() {
 }
 
 export const Route = createFileRoute("/track/")({
-  head: () => ({ meta: [{ title: "تتبع الشحنات | السوق الشامل" }, { name: "description", content: "تابع حالة شحنتك خطوة بخطوة من الطلب حتى التسليم." }] }),
+  head: () => ({
+    meta: [
+      { title: "تتبع الشحنات | السوق الشامل" },
+      { name: "description", content: "تابع حالة شحنتك خطوة بخطوة من الطلب حتى التسليم." },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/track" },
+    ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/track" }],
+  }),
   component: TrackPage,
 });

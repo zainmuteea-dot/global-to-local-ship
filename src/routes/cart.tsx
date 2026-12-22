@@ -32,9 +32,12 @@ export const Route = createFileRoute("/cart")({
         property: "og:description",
         content: "منتجات السوق المحلي والمتاجر العالمية جاهزة للمراجعة وإكمال الطلب عبر السوق الشامل.",
       },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/cart" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, follow" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/cart" }],
   }),
   component: CartPage,
 });

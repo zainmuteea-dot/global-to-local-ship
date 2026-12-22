@@ -15,9 +15,11 @@ export const Route = createFileRoute("/terms")({
         property: "og:description",
         content: "شروط وأحكام استخدام منصة السوق الشامل للشراء من المتاجر العالمية.",
       },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/terms" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/terms" }],
   }),
   component: TermsPage,
 });

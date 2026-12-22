@@ -8,9 +8,11 @@ export const Route = createFileRoute("/marketplace")({
       { name: "description", content: "تصفح منتجات التجار المحليين واطلبها نقدًا عند الاستلام." },
       { property: "og:title", content: "سوق التجار | السوق الشامل" },
       { property: "og:description", content: "تصفح منتجات التجار المحليين واطلبها نقدًا عند الاستلام." },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/marketplace" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/marketplace" }],
   }),
   component: MerchantMarketplace,
 });

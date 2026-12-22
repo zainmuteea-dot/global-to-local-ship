@@ -2120,7 +2120,14 @@ const ProductsRouteEntry: React.FC = () => {
 };
 
 export const Route = createFileRoute("/products")({
-  head: () => ({ meta: [{ title: "المنتجات والعروض | السوق الشامل" }, { name: "description", content: "تصفح المنتجات والعروض المتاحة من المتاجر العالمية مع التوصيل لباب البيت في اليمن." }] }),
+  head: () => ({
+    meta: [
+      { title: "المنتجات والعروض | السوق الشامل" },
+      { name: "description", content: "تصفح المنتجات والعروض المتاحة من المتاجر العالمية مع التوصيل لباب البيت في اليمن." },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/products" },
+    ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/products" }],
+  }),
   component: ProductsRouteEntry,
 });
 

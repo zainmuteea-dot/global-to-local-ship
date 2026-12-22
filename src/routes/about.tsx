@@ -14,9 +14,11 @@ export const Route = createFileRoute("/about")({
         property: "og:description",
         content: "معلومات عن منصة السوق الشامل وخدماتها وطرق التواصل مع خدمة العملاء.",
       },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/about" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/about" }],
   }),
   component: AboutPage,
 });

@@ -247,14 +247,25 @@ export function MerchantDashboard() {
   }, [showProducts]);
 
   if (authLoading || storeLoading) {
-    return <main dir="rtl" className="mx-auto max-w-6xl px-4 py-12"><p className="text-sm text-muted-foreground">جارٍ تحميل بوابة التاجر…</p></main>;
+    return (
+      <main dir="rtl" className="mx-auto max-w-6xl px-4 py-12">
+        <h1 className="mb-4 text-2xl font-bold">بوابة التاجر</h1>
+        <p className="text-sm text-muted-foreground">جارٍ تحميل بوابة التاجر…</p>
+      </main>
+    );
   }
   if (storeError) {
-    return <main dir="rtl" className="mx-auto max-w-6xl px-4 py-12"><Card><CardContent className="py-10 text-center text-destructive">تعذر التحقق من المتجر. حدّث الصفحة أو تواصل مع الإدارة.</CardContent></Card></main>;
+    return (
+      <main dir="rtl" className="mx-auto max-w-6xl px-4 py-12">
+        <h1 className="mb-4 text-2xl font-bold">بوابة التاجر</h1>
+        <Card><CardContent className="py-10 text-center text-destructive">تعذر التحقق من المتجر. حدّث الصفحة أو تواصل مع الإدارة.</CardContent></Card>
+      </main>
+    );
   }
   if (!store) {
     return (
       <main dir="rtl" className="mx-auto max-w-3xl px-4 py-12">
+        <h1 className="mb-4 text-2xl font-bold">بوابة التاجر</h1>
         <Card className="rounded-3xl"><CardHeader><div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Store aria-hidden="true" /></div><CardTitle>لا يوجد متجر مرتبط بحسابك</CardTitle><CardDescription>تُنشئ الإدارة حسابات المتاجر بعد مراجعة بيانات التاجر. تواصل مع فريق السوق الشامل لبدء التسجيل.</CardDescription></CardHeader></Card>
       </main>
     );

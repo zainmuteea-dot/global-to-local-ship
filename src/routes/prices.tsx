@@ -623,7 +623,9 @@ export const Route = createFileRoute("/prices")({
         name: "description",
         content: "حاسبة الشحن الدولي ودليل أسعار التوصيل لجميع المحافظات اليمنية.",
       },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/prices" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/prices" }],
   }),
   component: PricesPage,
 });
