@@ -37,7 +37,14 @@ function createOrderTrackingCode(): string {
 }
 
 export const Route = createFileRoute("/new-order")({
-  head: () => ({ meta: [{ title: "طلب شراء جديد | السوق الشامل" }, { name: "description", content: "أنشئ طلب شراء جديد من المتاجر العالمية مع التوصيل لباب البيت في اليمن." }] }),
+  head: () => ({
+    meta: [
+      { title: "طلب شراء جديد | السوق الشامل" },
+      { name: "description", content: "أنشئ طلب شراء جديد من المتاجر العالمية مع التوصيل لباب البيت في اليمن." },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/new-order" },
+    ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/new-order" }],
+  }),
   validateSearch: (
     search: Record<string, unknown>,
   ): {
@@ -100,8 +107,8 @@ const CSS = `
   box-shadow:0 6px 16px -6px rgba(0,0,0,.4)}
 .no-badge svg{width:34px;height:34px}
 .no-brand{z-index:1}
-.no-brand h1{font-size:19px;font-weight:900;letter-spacing:.3px;line-height:1.2}
-.no-brand h1 b{color:var(--orange-400)}
+.no-brand .no-brand-name{font-size:19px;font-weight:900;letter-spacing:.3px;line-height:1.2}
+.no-brand .no-brand-name b{color:var(--orange-400)}
 .no-brand p{font-size:12px;color:#bcd3ec;font-weight:600;margin-top:2px}
 .no-arrow{margin-inline-start:auto;z-index:1;width:38px;height:38px;border-radius:11px;
   display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:.2s;border:none}
@@ -198,8 +205,8 @@ const CSS = `
 .no-foot .f:nth-child(2) svg{color:var(--orange-500)}
 .no-entry-guidance{border-inline-start:4px solid var(--orange-500)}
 .no-entry-guidance p{margin-top:6px;color:var(--muted);font-size:13px;font-weight:600}
-@media(max-width:520px){.no-brand h1{font-size:16px}.no-price{flex-direction:column}.no-price select{flex:1}}
-@media(max-width:360px){.no-badge{width:44px;height:44px}.no-badge svg{width:28px;height:28px}.no-brand h1{font-size:14px}}
+@media(max-width:520px){.no-brand .no-brand-name{font-size:16px}.no-price{flex-direction:column}.no-price select{flex:1}}
+@media(max-width:360px){.no-badge{width:44px;height:44px}.no-badge svg{width:28px;height:28px}.no-brand .no-brand-name{font-size:14px}}
 `;
 /* ===================== Icons ===================== */
 const Cart = () => (
@@ -1094,9 +1101,10 @@ function NewOrderPage() {
         <Logo />
       </div>
       <div className="no-brand">
-        <h1>
+        <h1 className="sr-only">طلب شراء جديد — السوق الشامل</h1>
+        <div className="no-brand-name">
           SHOPPING <b>AL SHAMEL</b>
-        </h1>
+        </div>
         <p>السوق الشامل • وسيطكم العالمي</p>
       </div>
       <button

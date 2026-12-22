@@ -15,9 +15,11 @@ export const Route = createFileRoute("/extension")({
         property: "og:description",
         content: "أضف منتجات SHEIN وNoon وAmazon إلى سلة السوق الشامل مباشرة من صفحة المنتج.",
       },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/extension" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/extension" }],
   }),
   component: ExtensionPage,
 });

@@ -22,9 +22,11 @@ export const Route = createFileRoute("/privacy")({
       { name: "description", content: "كيف يجمع السوق الشامل بياناتك ويستخدمها ويحميها." },
       { property: "og:title", content: "سياسة الخصوصية — السوق الشامل" },
       { property: "og:description", content: "كيف يجمع السوق الشامل بياناتك ويستخدمها ويحميها." },
+      { property: "og:url", content: "https://alsouq-alshamel.vercel.app/privacy" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://alsouq-alshamel.vercel.app/privacy" }],
   }),
   component: PrivacyPage,
 });
