@@ -11,6 +11,7 @@ import {
   Headphones,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquare,
   PackageCheck,
@@ -136,6 +137,7 @@ const navItems = [
   { label: "إدارة سوق التجارة", href: "/admin/merchants", icon: Store },
   { label: "المنتجات الفورية", href: "/products/manage", icon: PackageOpen },
   { label: "إعدادات تطبيق الجوال", href: "/admin/mobile-app", icon: Smartphone },
+  { label: "شريط إعلانات التطبيق", href: "/notifications#site-ticker-manager", icon: Megaphone },
 ] as const;
 
 // روابط عملية من القائمة السابقة. أبقيتها منفصلة حتى لا تتأثر الاختصارات والأزرار الحالية.
@@ -153,12 +155,19 @@ const legacyNavItems = [
   { label: "الموردون", href: "/suppliers", icon: Users },
 ] as const;
 
-const quickActionHrefs = ["/admin/offers", "/admin-chat", "/notifications", "/admin/mobile-app"] as const;
+const quickActionHrefs = [
+  "/admin/offers",
+  "/admin-chat",
+  "/notifications",
+  "/admin/mobile-app",
+  "/notifications#site-ticker-manager",
+] as const;
 const quickActionLabels: Record<(typeof quickActionHrefs)[number], string> = {
   "/admin/offers": "العروض والتخفيضات",
   "/admin-chat": "الشات",
   "/notifications": "الإشعارات",
   "/admin/mobile-app": "إعدادات تطبيق الجوال",
+  "/notifications#site-ticker-manager": "شريط إعلانات التطبيق",
 };
 
 function metricTone(tone: "blue" | "orange" | "green" | "purple") {
