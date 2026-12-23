@@ -784,6 +784,15 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
 
   useEffect(() => { void loadTickerRows(); }, [loadTickerRows]);
 
+  // زر «شريط إعلانات التطبيق» في لوحة الإدارة يفتح هذه الصفحة على قسم الشريط مباشرة.
+  useEffect(() => {
+    if (typeof window === "undefined" || window.location.hash !== "#site-ticker-manager") return;
+    const timer = window.setTimeout(() => {
+      document.getElementById("site-ticker-manager")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const saveTickerMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = tickerDraft.message.trim();
@@ -1647,7 +1656,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
                 <Tag className="size-5 text-[#FF7A00]" /> إدارة شريط إعلانات المتجر والموقع (Ticker)
               </h2>
               <p className="mt-1 text-xs text-[#5D7183]">
-                رسائل الشريط العلوي المتحرك في صفحة المنتجات (/products) والصفحة الرئيسية. يتم التحديث فورياً ولحظياً في واجهة المتجر.
+                رسائل الشريط العلوي المتحرك في صفحة المنتجات (/products) والصفحة الرئيسية. كل رسالة نشطة تظهر أيضًا في الشريط البرتقالي برئيسية تطبيق الجوال خلال دقيقة من الحفظ.
               </p>
             </div>
             <button
