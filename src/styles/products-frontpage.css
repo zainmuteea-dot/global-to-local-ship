@@ -356,17 +356,16 @@
   direction: rtl;
 }
 .pr-page .pr-store {
-  display: grid;
+  display: flex;
   min-width: 0;
-  min-height: 95px;
-  height: auto;
-  grid-template-columns: 42px minmax(0, 1fr);
-  grid-template-rows: minmax(40px, 1fr) 34px;
-  align-items: center;
-  gap: 8px 10px;
-  padding: 9px;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px 12px 10px;
   border: 1px solid #d8e3ed;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #fff;
   box-shadow: 0 3px 9px rgba(11, 58, 102, 0.055);
   color: var(--ink);
@@ -384,24 +383,53 @@
 .pr-page .pr-store-go {
   display: none;
 }
-.pr-page .pr-store .sh-icon {
-  grid-column: 1;
-  grid-row: 1;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 11px;
-  box-shadow: none;
-  filter: none;
+.pr-page .pr-store-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #e4eaf0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(11, 58, 102, 0.06);
+}
+.pr-page .pr-store-logo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.pr-page .pr-store-logo-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+.pr-page .pr-store-logo-fallback.is-long {
+  font-size: 14px;
+}
+.pr-page .pr-store-logo-fallback.is-light {
+  text-shadow: 0 1px 1px rgba(27, 20, 8, 0.4), 0 0 2px rgba(27, 20, 8, 0.25);
 }
 .pr-page .pr-store-info {
   display: flex;
   min-width: 0;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  grid-column: 2;
-  grid-row: 1;
 }
 .pr-page .pr-store-name {
   color: var(--navy);
@@ -426,12 +454,12 @@
 }
 .pr-page .pr-store-cta {
   display: inline-flex;
+  width: 100%;
   min-height: 34px;
+  margin-top: auto;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  grid-column: 1 / -1;
-  grid-row: 2;
   border-radius: 7px;
   background: var(--navy);
   color: #fff;
@@ -685,14 +713,20 @@
     gap: 9px;
   }
   .pr-page .pr-store {
-    min-height: 96px;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 7px;
-    padding: 8px;
+    gap: 6px;
+    padding: 10px 9px 8px;
   }
-  .pr-page .pr-store .sh-icon {
-    width: 34px;
-    height: 34px;
+  .pr-page .pr-store-logo {
+    width: 76px;
+    height: 76px;
+    padding: 10px;
+    border-radius: 13px;
+  }
+  .pr-page .pr-store-logo-fallback {
+    font-size: 16px;
+  }
+  .pr-page .pr-store-logo-fallback.is-long {
+    font-size: 12px;
   }
   .pr-page .pr-store-name {
     font-size: 12px;
