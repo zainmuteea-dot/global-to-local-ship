@@ -235,105 +235,49 @@ const INTERNATIONAL_STORES = [
   { id: "exclusive", name: "عروضات حصرية", fallback: "#exclusive", tone: "bg-[#17130f]" },
 ] as const;
 
-type StoreGlyph = () => React.ReactElement;
-
-type StoreIconConfig = {
+type StoreLogoConfig = {
   id: string;
   name: string;
-  from: string;
-  to: string;
-  ink?: string;
-  Glyph: StoreGlyph;
+  logo: string;
+  brandColor: string;
+  lightBrand?: boolean;
 };
 
-function IconShell({
-  id,
-  from,
-  to,
-  ink = "#ffffff",
-  children,
-}: {
-  id: string;
-  from: string;
-  to: string;
-  ink?: string;
-  children: React.ReactNode;
-}) {
-  const gradientId = `${id}-gradient`;
-  const shineId = `${id}-shine`;
+function StoreLogo({ name, logo, brandColor, lightBrand }: Omit<StoreLogoConfig, "id">) {
+  const [failed, setFailed] = useState(false);
 
   return (
-    <svg viewBox="0 0 120 120" className="sh-icon" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-        <linearGradient id={shineId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.38" />
-          <stop offset="0.55" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="112" height="112" rx="16" fill={`url(#${gradientId})`} />
-      <rect x="4" y="4" width="112" height="112" rx="16" fill={`url(#${shineId})`} />
-      <rect x="4" y="4" width="112" height="112" rx="16" fill="none" stroke="rgba(255,255,255,0.30)" strokeWidth="1.5" />
-      <g transform="translate(24 24) scale(0.6)" stroke={ink} fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-        {children}
-      </g>
-    </svg>
+    <span className="pr-store-logo">
+      {failed ? (
+        <span
+          className={`pr-store-logo-fallback${name.length > 8 ? " is-long" : ""}${lightBrand ? " is-light" : ""}`}
+          style={{ color: brandColor }}
+        >
+          {name}
+        </span>
+      ) : (
+        <img
+          className="pr-store-logo-img"
+          src={logo}
+          alt={`شعار ${name}`}
+          width={160}
+          height={64}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
   );
 }
 
-function GlyphShein() {
-  return <>
-    <path d="M22 34h56l-5 46a8 8 0 0 1-8 7H35a8 8 0 0 1-8-7z" />
-    <path d="M38 34c0-11 6-18 12-18s12 7 12 18M40 56h20M38 69h24" />
-  </>;
-}
-
-function GlyphNoon() {
-  return <>
-    <circle cx="50" cy="44" r="15" />
-    <path d="M50 16v8M50 72v-6M22 44h8M78 44h-8M31 25l6 6M69 25l-6 6M20 84h60" />
-  </>;
-}
-
-function GlyphTemu() {
-  return <>
-    <path d="M20 40l30-14 30 14v40L50 94 20 80z" />
-    <path d="M20 40l30 14 30-14M50 54v40" />
-  </>;
-}
-
-function GlyphAli() {
-  return <>
-    <path d="M18 52L82 24 64 86 50 62z" />
-    <path d="M50 62L82 24" />
-  </>;
-}
-
-function GlyphAmazon() {
-  return <>
-    <path d="M16 24h12l7 42h40l8-28H33" />
-    <circle cx="42" cy="82" r="6" />
-    <circle cx="74" cy="82" r="6" />
-  </>;
-}
-
-function GlyphEbay() {
-  return <>
-    <path d="M52 18H28a8 8 0 0 0-8 8v24a8 8 0 0 0 2.3 5.6l30 30a8 8 0 0 0 11.3 0l22-22a8 8 0 0 0 0-11.3l-30-30A8 8 0 0 0 52 18z" />
-    <circle cx="40" cy="38" r="5" />
-  </>;
-}
-
-const STORE_ICONS: StoreIconConfig[] = [
-  { id: "shein", name: "SHEIN", from: "#2B2B2B", to: "#000000", Glyph: GlyphShein },
-  { id: "noon", name: "Noon", from: "#FEEE00", to: "#E7B400", ink: "#2A2100", Glyph: GlyphNoon },
-  { id: "temu", name: "TEMU", from: "#FF8A1E", to: "#E25C00", Glyph: GlyphTemu },
-  { id: "aliexpress", name: "AliExpress", from: "#FF3A1A", to: "#C21400", Glyph: GlyphAli },
-  { id: "amazon", name: "Amazon", from: "#2B3A4E", to: "#131A22", Glyph: GlyphAmazon },
-  { id: "ebay", name: "eBay", from: "#1E7CE8", to: "#0049A6", Glyph: GlyphEbay },
+const STORE_ICONS: StoreLogoConfig[] = [
+  { id: "shein", name: "SHEIN", logo: "/stores/shein.svg", brandColor: "#111111" },
+  { id: "noon", name: "Noon", logo: "/stores/noon.svg", brandColor: "#FEEE00", lightBrand: true },
+  { id: "temu", name: "TEMU", logo: "/stores/temu.svg", brandColor: "#FB7701" },
+  { id: "aliexpress", name: "AliExpress", logo: "/stores/aliexpress.svg", brandColor: "#E43225" },
+  { id: "amazon", name: "Amazon", logo: "/stores/amazon.svg", brandColor: "#FF9900", lightBrand: true },
+  { id: "ebay", name: "eBay", logo: "/stores/ebay.svg", brandColor: "#0064D2" },
 ];
 
 const CUSTOMER_STOREFRONT_CSS = `
@@ -880,12 +824,12 @@ function CustomerStorefront() {
 
         {activeTab === "international" && (
           filteredIconStores.length ? <section id="store-links" className="pr-stores" aria-label="بوابات المتاجر العالمية">
-            {filteredIconStores.map(({ id, name, from, to, ink, Glyph }, index) => {
+            {filteredIconStores.map(({ id, name, logo, brandColor, lightBrand }, index) => {
               const store = INTERNATIONAL_STORES.find((item) => item.id === id);
               const url = getExternalStoreUrl(id, store?.fallback ?? "https://www.google.com");
               return <a key={id} data-store={id} className="pr-store" style={{ animationDelay: `${index * 45}ms` }} href={url} target="_blank" rel="noopener noreferrer" aria-label={`تسوق من ${name}، يفتح في تبويب جديد`} title={`تسوق من ${name}`}>
                 <span className="pr-store-go" aria-hidden="true">↗</span>
-                <IconShell id={`store-${id}`} from={from} to={to} {...(ink ? { ink } : {})}><Glyph /></IconShell>
+                <StoreLogo name={name} logo={logo} brandColor={brandColor} {...(lightBrand ? { lightBrand } : {})} />
                 <span className="pr-store-info"><span className="pr-store-name">{name}</span><span className="pr-store-description">تسوّق عالمي وخيارات متنوعة</span><span className="pr-store-shipping">شحن 7–12 يوم</span></span>
                 <span className="pr-store-cta">تسوّق الآن <ArrowLeft size={14} aria-hidden="true" /></span>
               </a>;
