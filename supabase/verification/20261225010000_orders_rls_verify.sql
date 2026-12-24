@@ -287,9 +287,11 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بالكود فقط أعاد بيانات'; END IF;
   RAISE NOTICE 'PASS [خدمة التتبع]: التتبع بالكود فقط لا يعيد شيئاً';
 
+  -- The RPC compares digits as stored; the track page tries the 9-digit, 0-prefixed and
+  -- 967-prefixed candidates itself, so a 967 form of a locally stored phone must NOT match here.
   SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '967770000002');
-  IF n <> 1 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بصيغة الهاتف الدولية أعاد % صفوف', n; END IF;
-  RAISE NOTICE 'PASS [خدمة التتبع]: التتبع بصيغة الهاتف الدولية (+967) يعمل';
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بصيغة 967 طابق هاتفاً مخزناً محلياً'; END IF;
+  RAISE NOTICE 'PASS [خدمة التتبع]: صيغة 967 لا تطابق تلقائياً هاتفاً مخزناً محلياً (المرشحات في صفحة التتبع)';
 END $$;
 
 -- ============================================================================
