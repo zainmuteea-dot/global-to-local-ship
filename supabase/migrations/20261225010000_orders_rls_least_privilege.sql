@@ -1,0 +1,150 @@
+-- Orders: least-privilege RLS + revoke legacy order RPCs.
+--
+-- Run this AFTER capturing the current production policies:
+--   select policyname, permissive, roles::text, cmd, qual, with_check
+--   from pg_policies
+--   where schemaname = 'public' and tablename = 'orders'
+--   order by cmd, policyname;
+--
+-- Design notes:
+-- * Guest ordering does not exist in the app. /new-order requires a signed-in user (redirects to
+--   /login otherwise) and inserts user_id = auth.uid(). Admin/staff create orders from the admin
+--   screen with the screen's own rights, so their INSERT stays open through has_role().
+--   Legacy orders with user_id IS NULL stay intact but are only visible to admin/staff until they
+--   are linked to a customer account by phone.
+-- * Declared price columns (total_cost_usd / total_cost_sar / total_cost_yer, plus the currency
+--   hints) are values DECLARED BY THE CUSTOMER and are NOT verified. They are accepted on INSERT
+--   only and only when non-negative; customers have no UPDATE policy, so declared prices can never
+--   be changed by the customer afterwards. Admin/staff review and correct them.
+-- * SMS delivery columns belong to the server. A customer insert may only leave them empty or in
+--   the initial state the app sends (sms_status = 'pending'). The attempt counter check accepts
+--   NULL, 0 and 1 because the orders column is nullable in the generated schema while sibling SMS
+--   tables default it to 1 (NOT NULL DEFAULT 1); a default of 0 or 1 must not block customer inserts.
+-- * No call sites exist in src/ or supabase/functions/ for create_order(text,text,text) or the
+--   single-argument track_order(text); both are revoked here. The phone+code track_order(text,text)
+--   RPC stays callable by anon/authenticated and returns no id and no product_link.
+
+BEGIN;
+
+-- 1) Remove every existing policy on public.orders (names may differ in production).
+DO $$
+DECLARE
+  pol record;
+  dropped text := '';
+BEGIN
+  FOR pol IN
+    SELECT policyname
+    FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'orders'
+    ORDER BY policyname
+  LOOP
+    dropped := dropped || pol.policyname || '; ';
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.orders', pol.policyname);
+  END LOOP;
+  RAISE NOTICE 'Previous orders policies dropped: %', coalesce(nullif(dropped, ''), '(none)');
+END $$;
+
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+
+-- Table privileges: anon gets nothing; authenticated is shaped by the policies below.
+REVOKE ALL ON TABLE public.orders FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.orders TO authenticated;
+GRANT ALL ON TABLE public.orders TO service_role;
+
+-- 2) Policies
+CREATE POLICY "orders select own or staff"
+ON public.orders
+FOR SELECT
+TO authenticated
+USING (
+  user_id = auth.uid()
+  OR public.has_role(auth.uid(), 'admin'::public.app_role)
+  OR public.has_role(auth.uid(), 'staff'::public.app_role)
+);
+
+CREATE POLICY "orders insert self or staff"
+ON public.orders
+FOR INSERT
+TO authenticated
+WITH CHECK (
+  public.has_role(auth.uid(), 'admin'::public.app_role)
+  OR public.has_role(auth.uid(), 'staff'::public.app_role)
+  OR (
+    user_id = auth.uid()
+    AND status = 'جديد'
+    AND tracking_code ~ '^[A-Z0-9-]{6,40}$'
+    -- Customer-declared (unverified) price: INSERT only, never negative.
+    AND (total_cost_usd IS NULL OR total_cost_usd >= 0)
+    AND (total_cost_sar IS NULL OR total_cost_sar >= 0)
+    AND (total_cost_yer IS NULL OR total_cost_yer >= 0)
+    -- SMS delivery state is server-owned; customers only create a pending row.
+    AND (sms_status IS NULL OR sms_status = 'pending')
+    AND (sms_attempt_count IS NULL OR sms_attempt_count IN (0, 1))
+    AND sms_accepted_at IS NULL
+    AND sms_error IS NULL
+    AND sms_last_attempt_at IS NULL
+    AND sms_provider_batch_id IS NULL
+    AND sms_provider_response IS NULL
+  )
+);
+
+CREATE POLICY "orders update admin or staff"
+ON public.orders
+FOR UPDATE
+TO authenticated
+USING (
+  public.has_role(auth.uid(), 'admin'::public.app_role)
+  OR public.has_role(auth.uid(), 'staff'::public.app_role)
+)
+WITH CHECK (
+  public.has_role(auth.uid(), 'admin'::public.app_role)
+  OR public.has_role(auth.uid(), 'staff'::public.app_role)
+);
+
+CREATE POLICY "orders delete admin only"
+ON public.orders
+FOR DELETE
+TO authenticated
+USING (public.has_role(auth.uid(), 'admin'::public.app_role));
+
+-- 3) Revoke legacy order RPCs that bypass these rules.
+DO $$
+DECLARE
+  fn text;
+BEGIN
+  FOREACH fn IN ARRAY ARRAY[
+    'public.create_order(text,text,text)',
+    'public.track_order(text)'
+  ]
+  LOOP
+    IF to_regprocedure(fn) IS NOT NULL THEN
+      EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', fn);
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', fn);
+      RAISE NOTICE 'Revoked execute on %', fn;
+    ELSE
+      RAISE NOTICE 'Function % not found; skipped', fn;
+    END IF;
+  END LOOP;
+END $$;
+
+-- Phone + code tracking RPC stays available to guests; verify its result columns never include
+-- id or product_link (see verification script).
+REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO anon, authenticated, service_role;
+
+-- 4) AFTER snapshot
+SELECT policyname, permissive, roles::text, cmd, qual, with_check
+FROM pg_policies
+WHERE schemaname = 'public' AND tablename = 'orders'
+ORDER BY cmd, policyname;
+
+SELECT p.oid::regprocedure::text AS fn,
+       has_function_privilege('anon', p.oid, 'execute') AS anon_exec,
+       has_function_privilege('authenticated', p.oid, 'execute') AS auth_exec,
+       p.proacl::text AS acl
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public' AND p.proname IN ('create_order', 'track_order')
+ORDER BY 1;
+
+COMMIT;

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 const trackingInput = z.object({
-  code: z.string().trim().min(3).max(40),
+  code: z.string().trim().min(3).max(80),
   phone: z.string().trim().min(9).max(30),
 });
 
