@@ -17,9 +17,17 @@
 --   only and only when non-negative; customers have no UPDATE policy, so declared prices can never
 --   be changed by the customer afterwards. Admin/staff review and correct them.
 -- * SMS delivery columns belong to the server. A customer insert may only leave them empty or in
---   the initial state the app sends (sms_status = 'pending'). The attempt counter check accepts
+--   the initial state the app sends (sms_status = 'pending'); /new-order always sends that value and
+--   send-sms only works from 'pending' (or 'failed' on retry). The attempt counter check accepts
 --   NULL, 0 and 1 because the orders column is nullable in the generated schema while sibling SMS
 --   tables default it to 1 (NOT NULL DEFAULT 1); a default of 0 or 1 must not block customer inserts.
+-- * Production defaults were checked via information_schema (2026-12-25): sms_attempt_count defaults
+--   to 0, all sms_* timestamp/error/provider columns default to NULL, and sms_status defaulted to
+--   'unknown'. This migration sets sms_status default to 'pending' (and pins sms_attempt_count to 0)
+--   so a minimal insert (or a cached older bundle that omits sms_status) lands in the sendable state
+--   instead of being rejected by the policy. Production also has an extra server-owned column
+--   sms_attempted_at (default NULL) that is absent from the generated types; the policy requires it
+--   to stay NULL on customer inserts.
 -- * No call sites exist in src/ or supabase/functions/ for create_order(text,text,text) or the
 --   single-argument track_order(text); both are revoked here. The phone+code track_order(text,text)
 --   RPC is called only by the server tracking function (src/lib/order-tracking.functions.ts) through
@@ -53,7 +61,11 @@ REVOKE ALL ON TABLE public.orders FROM PUBLIC, anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.orders TO authenticated;
 GRANT ALL ON TABLE public.orders TO service_role;
 
--- 2) Policies
+-- 2) Align SMS defaults with the state the app sends; see the SMS note above.
+ALTER TABLE public.orders ALTER COLUMN sms_status SET DEFAULT 'pending';
+ALTER TABLE public.orders ALTER COLUMN sms_attempt_count SET DEFAULT 0;
+
+-- 3) Policies
 CREATE POLICY "orders select own or staff"
 ON public.orders
 FOR SELECT
@@ -83,6 +95,7 @@ WITH CHECK (
     AND (sms_status IS NULL OR sms_status = 'pending')
     AND (sms_attempt_count IS NULL OR sms_attempt_count IN (0, 1))
     AND sms_accepted_at IS NULL
+    AND sms_attempted_at IS NULL
     AND sms_error IS NULL
     AND sms_last_attempt_at IS NULL
     AND sms_provider_batch_id IS NULL
@@ -109,7 +122,7 @@ FOR DELETE
 TO authenticated
 USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
--- 3) Revoke legacy order RPCs that bypass these rules.
+-- 4) Revoke legacy order RPCs that bypass these rules.
 DO $$
 DECLARE
   fn text;
@@ -135,7 +148,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO service_role;
 
--- 4) AFTER snapshot
+-- 5) AFTER snapshot
 SELECT policyname, permissive, roles::text, cmd, qual, with_check
 FROM pg_policies
 WHERE schemaname = 'public' AND tablename = 'orders'

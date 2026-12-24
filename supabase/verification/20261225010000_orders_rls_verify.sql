@@ -86,6 +86,7 @@ DO $$
 DECLARE
   n integer;
   v_new uuid;
+  v_sms text;
 BEGIN
   SELECT count(*) INTO n FROM public.orders WHERE id = current_setting('v.oa')::uuid;
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL [عميل أ]: لا يرى طلبه الخاص (عدد=%)', n; END IF;
@@ -171,6 +172,32 @@ BEGIN
   EXCEPTION WHEN others THEN
     RAISE EXCEPTION 'FAIL [عميل أ]: مُنع من إدخال طلب صالح: %', SQLERRM;
   END;
+
+  -- Server-owned timestamp must not be spoofable on insert (production-only column).
+  BEGIN
+    INSERT INTO public.orders (tracking_code, customer_name, phone, product_link, product_name,
+                               status, user_id, sms_status, sms_attempted_at)
+    VALUES ('ZZATTEM' || upper(substr(md5(random()::text), 1, 6)), 'عميل اختبار أ', '770000001',
+            'https://example.com/x', 'x', 'جديد', auth.uid(), 'pending', now());
+    RAISE EXCEPTION 'FAIL [عميل أ]: أدخل طلباً بقيمة sms_attempted_at مزيفة';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS [عميل أ]: لا يدخل قيمة sms_attempted_at';
+  END;
+
+  -- Minimal insert omitting sms_status must land in the sendable state (column default).
+  BEGIN
+    INSERT INTO public.orders (tracking_code, customer_name, phone, product_link, product_name,
+                               status, user_id)
+    VALUES ('ZZDEFAU' || upper(substr(md5(random()::text), 1, 6)), 'عميل اختبار أ', '770000001',
+            'https://example.com/b', 'منتج', 'جديد', auth.uid())
+    RETURNING id, sms_status INTO v_new, v_sms;
+  EXCEPTION WHEN others THEN
+    RAISE EXCEPTION 'FAIL [عميل أ]: مُنع من إدخال طلب بأقل الحقول: %', SQLERRM;
+  END;
+  IF v_sms IS DISTINCT FROM 'pending' THEN
+    RAISE EXCEPTION 'FAIL [عميل أ]: الإدخال بأقل الحقول أعطى sms_status = %', coalesce(v_sms, 'NULL');
+  END IF;
+  RAISE NOTICE 'PASS [عميل أ]: الإدخال بأقل الحقول يأخذ sms_status = pending';
 END $$;
 
 -- ============================================================================
@@ -336,6 +363,31 @@ BEGIN
 END $$;
 
 RESET ROLE;
+
+-- ============================================================================
+-- 8) SMS column defaults expected by the customer INSERT policy
+-- ============================================================================
+DO $$
+DECLARE
+  st text;
+  cnt text;
+BEGIN
+  SELECT column_default INTO st
+  FROM information_schema.columns
+  WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'sms_status';
+  IF st IS NULL OR st NOT LIKE '''pending''%' THEN
+    RAISE EXCEPTION 'FAIL [افتراضي sms_status]: متوقع pending لكن الموجود %', coalesce(st, 'NULL');
+  END IF;
+
+  SELECT column_default INTO cnt
+  FROM information_schema.columns
+  WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'sms_attempt_count';
+  IF cnt IS NULL OR cnt NOT LIKE '0%' THEN
+    RAISE EXCEPTION 'FAIL [افتراضي sms_attempt_count]: متوقع 0 لكن الموجود %', coalesce(cnt, 'NULL');
+  END IF;
+
+  RAISE NOTICE 'PASS [الافتراضيات]: sms_status = % و sms_attempt_count = %', st, cnt;
+END $$;
 
 -- AFTER snapshot
 SELECT policyname, permissive, roles::text, cmd, qual, with_check
