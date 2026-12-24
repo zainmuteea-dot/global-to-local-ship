@@ -22,7 +22,9 @@
 --   tables default it to 1 (NOT NULL DEFAULT 1); a default of 0 or 1 must not block customer inserts.
 -- * No call sites exist in src/ or supabase/functions/ for create_order(text,text,text) or the
 --   single-argument track_order(text); both are revoked here. The phone+code track_order(text,text)
---   RPC stays callable by anon/authenticated and returns no id and no product_link.
+--   RPC is called only by the server tracking function (src/lib/order-tracking.functions.ts) through
+--   the service-role client, so it stays restricted to service_role as hardened in 20260924025924;
+--   it returns no id and no product_link.
 
 BEGIN;
 
@@ -127,10 +129,11 @@ BEGIN
   END LOOP;
 END $$;
 
--- Phone + code tracking RPC stays available to guests; verify its result columns never include
--- id or product_link (see verification script).
-REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO anon, authenticated, service_role;
+-- Phone + code tracking RPC is only called server-side through the service-role client, so it must
+-- stay closed to anon/authenticated (never widen direct PostgREST access). Verify its result
+-- columns never include id or product_link (see verification script).
+REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO service_role;
 
 -- 4) AFTER snapshot
 SELECT policyname, permissive, roles::text, cmd, qual, with_check

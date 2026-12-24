@@ -216,7 +216,7 @@ BEGIN
 END $$;
 
 -- ============================================================================
--- 5) Guest (anon): no direct orders access, phone + code tracking works
+-- 5) Guest (anon): no direct orders access and no direct tracking RPC access
 -- ============================================================================
 RESET ROLE;
 SET LOCAL ROLE anon;
@@ -256,21 +256,44 @@ BEGIN
     RAISE NOTICE 'INFO [زائر]: track_order(text) غير موجودة أصلاً';
   END IF;
 
-  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '770000002');
-  IF n <> 1 THEN RAISE EXCEPTION 'FAIL [زائر]: التتبع برقم الطلب + الهاتف الصحيح أعاد % صفوف', n; END IF;
-  RAISE NOTICE 'PASS [زائر]: التتبع برقم الطلب + الهاتف الصحيح يعمل';
-
-  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '777777777');
-  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [زائر]: التتبع بكود صحيح وهاتف خاطئ أعاد بيانات'; END IF;
-  RAISE NOTICE 'PASS [زائر]: التتبع بكود صحيح وهاتف خاطئ لا يعيد شيئاً';
-
-  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '');
-  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [زائر]: التتبع بكود فقط أعاد بيانات'; END IF;
-  RAISE NOTICE 'PASS [زائر]: التتبع بالكود فقط لا يعيد شيئاً';
+  -- The phone+code RPC is called by the server tracking function (service_role), not by guests.
+  BEGIN
+    PERFORM * FROM public.track_order(current_setting('v.codeb'), '770000002');
+    RAISE EXCEPTION 'FAIL [زائر]: استدعى track_order(text,text) مباشرة';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS [زائر]: track_order(text,text) غير متاحة للاستدعاء المباشر من anon';
+  END;
 END $$;
 
 -- ============================================================================
--- 6) Admin (authenticated): sees all, updates all, deletes
+-- 6) Service role (server tracking function): phone + code tracking still works
+-- ============================================================================
+RESET ROLE;
+SET LOCAL ROLE service_role;
+
+DO $$
+DECLARE
+  n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '770000002');
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع برقم الطلب + الهاتف الصحيح أعاد % صفوف', n; END IF;
+  RAISE NOTICE 'PASS [خدمة التتبع]: التتبع برقم الطلب + الهاتف الصحيح يعمل';
+
+  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '777777777');
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بكود صحيح وهاتف خاطئ أعاد بيانات'; END IF;
+  RAISE NOTICE 'PASS [خدمة التتبع]: التتبع بكود صحيح وهاتف خاطئ لا يعيد شيئاً';
+
+  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '');
+  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بالكود فقط أعاد بيانات'; END IF;
+  RAISE NOTICE 'PASS [خدمة التتبع]: التتبع بالكود فقط لا يعيد شيئاً';
+
+  SELECT count(*) INTO n FROM public.track_order(current_setting('v.codeb'), '967770000002');
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL [خدمة التتبع]: التتبع بصيغة الهاتف الدولية أعاد % صفوف', n; END IF;
+  RAISE NOTICE 'PASS [خدمة التتبع]: التتبع بصيغة الهاتف الدولية (+967) يعمل';
+END $$;
+
+-- ============================================================================
+-- 7) Admin (authenticated): sees all, updates all, deletes
 -- ============================================================================
 RESET ROLE;
 DO $$
