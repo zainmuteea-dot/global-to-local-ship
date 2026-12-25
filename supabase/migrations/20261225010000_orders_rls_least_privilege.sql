@@ -41,7 +41,17 @@
 
 BEGIN;
 
--- 1) Remove every existing policy on public.orders (names may differ in production).
+-- 1) Remove every existing policy on public.orders.
+-- The five policies present in production on 2026-12-25 are dropped by name first so the audit is
+-- visible in this file (orders_select_owner_or_staff and orders_update_staff_only are recreated
+-- below with the same rules under the new names). The loop after them removes any other leftover
+-- policy so nothing older can stay active alongside the new policies.
+DROP POLICY IF EXISTS "anon_place_orders" ON public.orders;
+DROP POLICY IF EXISTS "authenticated_place_own_orders" ON public.orders;
+DROP POLICY IF EXISTS "orders_delete_all_authenticated" ON public.orders;
+DROP POLICY IF EXISTS "orders_select_owner_or_staff" ON public.orders;
+DROP POLICY IF EXISTS "orders_update_staff_only" ON public.orders;
+
 DO $$
 DECLARE
   pol record;
@@ -56,7 +66,8 @@ BEGIN
     dropped := dropped || pol.policyname || '; ';
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.orders', pol.policyname);
   END LOOP;
-  RAISE NOTICE 'Previous orders policies dropped: %', coalesce(nullif(dropped, ''), '(none)');
+  RAISE NOTICE 'Additional orders policies dropped (not in the known production set): %',
+    coalesce(nullif(dropped, ''), '(none)');
 END $$;
 
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
