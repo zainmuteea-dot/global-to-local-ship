@@ -225,11 +225,6 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL [موظف]: لم يستطع تعديل طلب العميل ب'; END IF;
   RAISE NOTICE 'PASS [موظف]: يعدّل طلبات العملاء';
 
-  DELETE FROM public.orders WHERE id = current_setting('v.ob')::uuid;
-  GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 0 THEN RAISE EXCEPTION 'FAIL [موظف]: حذف طلباً رغم أن الحذف للأدمن فقط'; END IF;
-  RAISE NOTICE 'PASS [موظف]: لا يحذف (الحذف للأدمن فقط)';
-
   BEGIN
     INSERT INTO public.orders (tracking_code, customer_name, phone, product_link, product_name, status)
     VALUES ('ZZSTAFF' || upper(substr(md5(random()::text), 1, 6)), 'زائر', '770000003',
@@ -240,6 +235,12 @@ BEGIN
   EXCEPTION WHEN others THEN
     RAISE EXCEPTION 'FAIL [موظف]: مُنع من إنشاء طلب زائر: %', SQLERRM;
   END;
+
+  -- /admin-clients exposes order deletion to staff, so staff keep delete (admin/staff only).
+  DELETE FROM public.orders WHERE id = current_setting('v.stafforder')::uuid;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'FAIL [موظف]: لم يستطع حذف الطلب (الحذف مسموح للأدمن والموظف)'; END IF;
+  RAISE NOTICE 'PASS [موظف]: يحذف الطلبات (الحذف مسموح للأدمن والموظف)';
 END $$;
 
 -- ============================================================================

@@ -28,6 +28,11 @@
 --   instead of being rejected by the policy. Production also has an extra server-owned column
 --   sms_attempted_at (default NULL) that is absent from the generated types; the policy requires it
 --   to stay NULL on customer inserts.
+-- * Order deletion is allowed for BOTH admin and staff: the /admin-clients screen is open to staff
+--   (AdminRouteGuard allowStaff) and exposes an order delete button, and the previous production
+--   policy (orders_delete_all_authenticated USING true) let any signed-in user delete any order.
+--   Production check on 2026-12-25 confirmed both roles rely on this path; the policy below keeps
+--   it to admin/staff and drops anonymous/customer delete completely.
 -- * No call sites exist in src/ or supabase/functions/ for create_order(text,text,text) or the
 --   single-argument track_order(text); both are revoked here. The phone+code track_order(text,text)
 --   RPC is called only by the server tracking function (src/lib/order-tracking.functions.ts) through
@@ -116,11 +121,14 @@ WITH CHECK (
   OR public.has_role(auth.uid(), 'staff'::public.app_role)
 );
 
-CREATE POLICY "orders delete admin only"
+CREATE POLICY "orders delete admin or staff"
 ON public.orders
 FOR DELETE
 TO authenticated
-USING (public.has_role(auth.uid(), 'admin'::public.app_role));
+USING (
+  public.has_role(auth.uid(), 'admin'::public.app_role)
+  OR public.has_role(auth.uid(), 'staff'::public.app_role)
+);
 
 -- 4) Revoke legacy order RPCs that bypass these rules.
 DO $$
