@@ -6,7 +6,6 @@ import {
   Truck,
   CheckCircle2,
   MapPin,
-  ExternalLink,
   DollarSign,
   AlertCircle,
   Building,
@@ -19,6 +18,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { findTrackedOrder, type TrackedOrder } from "@/lib/order-tracking.functions";
 
 export type OrderStatus =
   | "new"
@@ -106,6 +106,19 @@ function getYemenPhoneCandidates(value: string): string[] {
   return [...new Set([digits, local, international, `+${international}`, `00${international}`])];
 }
 
+/**
+ * track_order(text,text) compares phone digits exactly, so each stored phone format
+ * candidate is tried and only rows that matched BOTH code and phone are kept.
+ */
+async function findTrackedMatches(code: string, phones: string[]): Promise<TrackedOrder[]> {
+  const matches = new Map<string, TrackedOrder>();
+  for (const phone of phones) {
+    const found = await findTrackedOrder({ data: { code, phone } });
+    if (found) matches.set(`${found.trackingCode}|${found.createdAt}`, found);
+  }
+  return Array.from(matches.values());
+}
+
 function getFriendlySearchError(error: unknown): string {
   const value = error as { code?: string; message?: string } | null;
   const code = value?.code ?? "";
@@ -134,6 +147,9 @@ export function TrackPage() {
   const [phoneQuery, setPhoneQuery] = useState<string>(() => getInitialClientPhone());
   const [order, setOrder] = useState<OrderItem | null>(null);
   const [orderResults, setOrderResults] = useState<OrderItem[]>([]);
+  const [searchContext, setSearchContext] = useState<{ code: string; phones: string[] } | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -243,6 +259,7 @@ export function TrackPage() {
       setErrorMessage("");
       setOrder(null);
       setOrderResults([]);
+      setSearchContext(null);
 
       if (!oQuery || !rawPhone) {
         setErrorMessage("لخصوصية حسابك، أدخل رقم التتبع ورقم الهاتف المسجل معًا.");
@@ -262,47 +279,38 @@ export function TrackPage() {
       setLoading(true);
 
       try {
-        // مطابقة كود التتبع والهاتف معًا؛ لا نُرجع قائمة الطلبات المرتبطة بالهاتف.
-        const { data, error } = await supabase
-          .from("orders")
-          .select(
-            "id,tracking_code,customer_name,phone,product_link,product_name,status,created_at,updated_at",
-          )
-          .ilike("tracking_code", oQuery)
-          .in("phone", phoneCandidates)
-          .order("created_at", { ascending: false })
-          .limit(2);
+        // مطابقة كود التتبع والهاتف معًا عبر track_order(text,text) التي تشترط الرقمين
+        // ولا تعيد id ولا product_link، ولا نُرجع قائمة الطلبات المرتبطة بالهاتف.
+        const matches = await findTrackedMatches(oQuery, phoneCandidates);
 
-        if (error) throw error;
-
-        const rows = data ?? [];
-        if (rows.length > 1) {
+        if (matches.length > 1) {
           setErrorMessage("تعذّر تحديد طلب واحد بهذا الرقم. تواصل مع خدمة العملاء للمساعدة.");
           return;
         }
 
-        if (rows.length === 0) {
+        if (matches.length === 0) {
           return;
         }
 
-        const row = rows[0] as any;
+        const tracked = matches[0];
+        if (!tracked) return;
         const result: OrderItem = {
-          id: row.id,
-          orderNumber: row.tracking_code || "بدون رقم تتبع",
-          intlTrackingNumber: row.tracking_code || undefined,
-          customerName: row.customer_name || "عميل السوق الشامل",
-          customerPhone: row.phone || rawPhone,
+          id: tracked.trackingCode,
+          orderNumber: tracked.trackingCode || "بدون رقم تتبع",
+          intlTrackingNumber: tracked.trackingCode,
+          customerName: "عميل السوق الشامل",
+          customerPhone: tracked.customerPhone || rawPhone,
           customerCity: "اليمن",
           customerAddress: "",
           storeName: "المتجر الدولي",
-          productUrl: row.product_link || undefined,
-          productTitle: row.product_name || "طلب وسيط شراء دولي",
+          productTitle: tracked.productName || "طلب وسيط شراء دولي",
           quantity: 1,
-          status: (row.status as OrderStatus) || "new",
-          createdAt: row.created_at || new Date().toISOString(),
-          updatedAt: row.updated_at || undefined,
+          status: (tracked.status as OrderStatus) || "new",
+          createdAt: tracked.createdAt || new Date().toISOString(),
+          updatedAt: tracked.updatedAt,
         };
 
+        setSearchContext({ code: oQuery, phones: phoneCandidates });
         setOrderResults([result]);
         setOrder(result);
       } catch (err: unknown) {
@@ -351,40 +359,43 @@ export function TrackPage() {
     };
   }, []);
 
-  // الربط التلقائي المباشر (Realtime): تحديث المسار فوراً بمجرد أن يغير الأدمن الحالة
+  // تحديث تلقائي كل 30 ثانية بدل Realtime: التتبع هنا يعمل للزوار أيضًا عبر دالة
+  // track_order الآمنة، بينما قراءة جدول orders محصورة بصاحب الطلب أو الموظفين.
+  const activeTrackingCode = order?.orderNumber ?? "";
+
   useEffect(() => {
-    if (!order?.id) return;
+    if (!activeTrackingCode || !searchContext) return;
 
-    const channel = supabase
-      .channel(`customer-order-live-${order.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `id=eq.${order.id}`,
-        },
-        (payload) => {
-          if (payload.new && (payload.new as any).status) {
-            setOrder((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    status: (payload.new as any).status as OrderStatus,
-                    updatedAt: (payload.new as any).updated_at,
-                  }
-                : null,
-            );
-          }
-        },
-      )
-      .subscribe();
+    let active = true;
 
-    return () => {
-      supabase.removeChannel(channel);
+    const refreshStatus = async () => {
+      if (document.visibilityState === "hidden") return;
+
+      try {
+        const matches = await findTrackedMatches(searchContext.code, searchContext.phones);
+        const fresh = matches.find((item) => item.trackingCode === activeTrackingCode);
+        if (active && fresh?.status) {
+          setOrder((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: fresh.status as OrderStatus,
+                  ...(fresh.updatedAt ? { updatedAt: fresh.updatedAt } : {}),
+                }
+              : prev,
+          );
+        }
+      } catch {
+        // خطأ مؤقت في الشبكة؛ تُعاد المحاولة في الدورة التالية دون مسح النتيجة المعروضة.
+      }
     };
-  }, [order?.id]);
+
+    const timer = window.setInterval(() => void refreshStatus(), 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [activeTrackingCode, searchContext]);
 
   const isStepActive = (step: (typeof trackingSteps)[0], currentStatus?: OrderStatus) => {
     if (!currentStatus) return false;
@@ -443,7 +454,7 @@ export function TrackPage() {
               </h1>
             </div>
             <span className="text-[11px] font-black text-[#EA580C] bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">
-              تحديث مباشر تلقائي ✨
+              تحديث تلقائي كل 30 ثانية
             </span>
           </div>
 
@@ -675,17 +686,6 @@ export function TrackPage() {
                   </span>
                 </div>
                 <p className="text-xs font-bold text-slate-800">{order.productTitle}</p>
-                {order.productUrl && (
-                  <a
-                    href={order.productUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] font-mono text-[#0284C7] hover:underline flex items-center gap-1 pt-1 break-all"
-                  >
-                    <span>{order.productUrl}</span>
-                    <ExternalLink className="w-3 h-3 shrink-0" />
-                  </a>
-                )}
               </div>
             </div>
 
@@ -699,7 +699,7 @@ export function TrackPage() {
                   <h3 className="text-base font-black text-[#0F4C81]">مسار الشحنة خطوة بخطوة 📍</h3>
                 </div>
                 <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-orange-50 text-[#EA580C] border border-orange-200 shadow-2xs">
-                  تحديث تفاعلي ومباشر ⚡
+                  تحديث تلقائي ⚡
                 </span>
               </div>
 
