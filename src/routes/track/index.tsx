@@ -293,10 +293,11 @@ export function TrackPage() {
         }
 
         const tracked = matches[0];
+        if (!tracked) return;
         const result: OrderItem = {
           id: tracked.trackingCode,
           orderNumber: tracked.trackingCode || "بدون رقم تتبع",
-          intlTrackingNumber: tracked.trackingCode || undefined,
+          intlTrackingNumber: tracked.trackingCode,
           customerName: "عميل السوق الشامل",
           customerPhone: tracked.customerPhone || rawPhone,
           customerCity: "اليمن",
@@ -306,7 +307,7 @@ export function TrackPage() {
           quantity: 1,
           status: (tracked.status as OrderStatus) || "new",
           createdAt: tracked.createdAt || new Date().toISOString(),
-          updatedAt: tracked.updatedAt || undefined,
+          updatedAt: tracked.updatedAt,
         };
 
         setSearchContext({ code: oQuery, phones: phoneCandidates });
@@ -379,7 +380,7 @@ export function TrackPage() {
               ? {
                   ...prev,
                   status: fresh.status as OrderStatus,
-                  updatedAt: fresh.updatedAt || prev.updatedAt,
+                  ...(fresh.updatedAt ? { updatedAt: fresh.updatedAt } : {}),
                 }
               : prev,
           );
