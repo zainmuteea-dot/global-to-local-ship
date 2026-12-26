@@ -164,8 +164,15 @@ END $$;
 -- Phone + code tracking RPC is only called server-side through the service-role client, so it must
 -- stay closed to anon/authenticated (never widen direct PostgREST access). Verify its result
 -- columns never include id or product_link (see verification script).
-REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO service_role;
+DO $$
+BEGIN
+  IF to_regprocedure('public.track_order(text,text)') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.track_order(text, text) FROM PUBLIC, anon, authenticated';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.track_order(text, text) TO service_role';
+  ELSE
+    RAISE NOTICE 'Function public.track_order(text,text) not found; skipped';
+  END IF;
+END $$;
 
 -- 5) AFTER snapshot
 SELECT policyname, permissive, roles::text, cmd, qual, with_check
