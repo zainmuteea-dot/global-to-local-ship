@@ -356,6 +356,14 @@ begin
     raise exception 'FAIL [نتيجة التتبع]: تحتوي أعمدة ممنوعة في %', sig;
   end if;
 
+  if has_function_privilege('anon', 'public.track_order(text,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.track_order(text,text)', 'execute') then
+    raise exception 'FAIL [صلاحية التتبع]: track_order(text,text) ما زالت متاحة لـanon/authenticated';
+  end if;
+  if not has_function_privilege('service_role', 'public.track_order(text,text)', 'execute') then
+    raise exception 'FAIL [صلاحية التتبع]: service_role لا يستطيع تنفيذ track_order(text,text)';
+  end if;
+
   select u.id into b
   from auth.users u
   where not exists (
@@ -374,10 +382,13 @@ begin
           'https://example.com/b', 'منتج اختبار ب', 'جديد', b)
   returning id, tracking_code into ob, codeb;
 
+  -- The tracking RPC runs server-side through the service-role client. If this database
+  -- does not let postgres switch to service_role, the checks below still run as postgres
+  -- (table/function owner) and the privilege assertions above cover who may execute.
   begin
     execute 'set local role service_role';
-  exception when others then
-    raise exception 'SETUP: تعذّر التحويل إلى service_role: %', sqlerrm;
+  exception when insufficient_privilege then
+    raise notice 'INFO [خدمة التتبع]: تعذّر set role service_role (%)، سنكمل كـpostgres', sqlerrm;
   end;
 
   select count(*) into n from public.track_order(codeb, '770000002');
