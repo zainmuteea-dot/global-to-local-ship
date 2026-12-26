@@ -323,6 +323,9 @@ export function AdminMerchantMarketplace() {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [editingStoreId, setEditingStoreId] = useState<string | null>(null);
   const [storeNameDraft, setStoreNameDraft] = useState("");
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [productNameDraft, setProductNameDraft] = useState("");
+  const [savingProductName, setSavingProductName] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<{
     kind: "store" | "product";
     id: string;
@@ -558,6 +561,35 @@ export function AdminMerchantMarketplace() {
       fireToast("تم حفظ التعديلات");
     } catch {
       fireToast("فشل الحفظ؛ لم تُحفظ تغييرات المتجر");
+    }
+  };
+
+  /* ---------- تعديل اسم المنتج بصلاحية إدارية دون تغيير حالة اعتماده ---------- */
+  const saveProductName = async (id: string) => {
+    const name = productNameDraft.trim().replace(/\s+/g, " ");
+    if (name.length < 2 || name.length > 120) {
+      fireToast("اسم المنتج يجب أن يكون بين حرفين و120 حرفًا");
+      return;
+    }
+    if (savingProductName) return;
+    setSavingProductName(true);
+    try {
+      const { error } = await (supabase as any).rpc("merchant_admin_rename_product", {
+        _product_id: id,
+        _title: name,
+      });
+      if (error) throw error;
+      setStoreProducts((previous) => previous.map((item) => item.id === id ? { ...item, name } : item));
+      setReviews((previous) => previous.map((item) => item.id === id ? { ...item, name } : item));
+      setEditingProductId(null);
+      fireToast("تم تعديل اسم المنتج");
+    } catch (error: any) {
+      const missing = error?.code === "PGRST202" || /merchant_admin_rename_product/.test(String(error?.message ?? ""));
+      fireToast(missing
+        ? "ميزة تعديل اسم المنتج تحتاج تفعيلها في قاعدة البيانات أولًا"
+        : "تعذر تعديل اسم المنتج؛ لم يتم حفظ التغيير");
+    } finally {
+      setSavingProductName(false);
     }
   };
 
@@ -938,13 +970,42 @@ export function AdminMerchantMarketplace() {
                                         <span className="st-note">لا توجد منتجات في هذا المتجر.</span>
                                       ) : storeProducts.filter((product) => product.storeId === st.id).map((product) => (
                                         <div key={product.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, border: "1px solid #e3ebf4", borderRadius: 10, padding: "8px 10px", marginTop: 7 }}>
-                                          <div style={{ minWidth: 0 }}>
-                                            <b style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13 }}>{product.name}</b>
-                                            <small style={{ color: "var(--ink-2)" }}>{productStatusLabel(product.status)} · {formatMoney(product.price, product.currency)}</small>
-                                          </div>
-                                          <button className="btn-sm danger" onClick={() => void requestDeleteProduct(product.id, st.id, product.name)} type="button">
-                                            <IcoX /> حذف المنتج
-                                          </button>
+                                          {editingProductId === product.id ? (
+                                            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", flex: 1, minWidth: 0 }}>
+                                              <input
+                                                className="inp"
+                                                aria-label={`الاسم الجديد للمنتج ${product.name}`}
+                                                value={productNameDraft}
+                                                onChange={(event) => setProductNameDraft(event.target.value)}
+                                                onKeyDown={(event) => {
+                                                  if (event.key === "Enter") void saveProductName(product.id);
+                                                  if (event.key === "Escape") setEditingProductId(null);
+                                                }}
+                                                maxLength={120}
+                                                autoFocus
+                                                style={{ flex: "1 1 220px", minWidth: 0 }}
+                                              />
+                                              <button className="btn-sm primary" disabled={savingProductName} onClick={() => void saveProductName(product.id)} type="button">
+                                                {savingProductName ? "جارٍ الحفظ…" : "حفظ"}
+                                              </button>
+                                              <button className="btn-sm ghost" disabled={savingProductName} onClick={() => setEditingProductId(null)} type="button">إلغاء</button>
+                                            </div>
+                                          ) : (
+                                            <>
+                                              <div style={{ minWidth: 0 }}>
+                                                <b style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13 }} title={product.name}>{product.name}</b>
+                                                <small style={{ color: "var(--ink-2)" }}>{productStatusLabel(product.status)} · {formatMoney(product.price, product.currency)}</small>
+                                              </div>
+                                              <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                                                <button className="btn-sm ghost" onClick={() => { setEditingProductId(product.id); setProductNameDraft(product.name); }} type="button" aria-label={`تعديل اسم المنتج ${product.name}`}>
+                                                  تعديل الاسم
+                                                </button>
+                                                <button className="btn-sm danger" onClick={() => void requestDeleteProduct(product.id, st.id, product.name)} type="button">
+                                                  <IcoX /> حذف المنتج
+                                                </button>
+                                              </div>
+                                            </>
+                                          )}
                                         </div>
                                       ))}
                                     </div>
