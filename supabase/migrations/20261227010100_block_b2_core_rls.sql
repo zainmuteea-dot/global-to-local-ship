@@ -98,13 +98,15 @@ BEGIN
     END IF;
   END IF;
 
-  IF to_regprocedure('public.has_role(uuid,public.app_role)') IS NOT NULL
-     AND NOT has_function_privilege('authenticated', 'public.has_role(uuid,public.app_role)', 'execute') THEN
-    missing := missing || 'EXECUTE public.has_role for authenticated';
+  IF to_regprocedure('public.has_role(uuid,public.app_role)') IS NOT NULL THEN
+    IF NOT has_function_privilege('authenticated', 'public.has_role(uuid,public.app_role)', 'execute') THEN
+      missing := missing || 'EXECUTE public.has_role for authenticated';
+    END IF;
   END IF;
-  IF to_regprocedure('public.current_user_has_permission(text,text)') IS NOT NULL
-     AND NOT has_function_privilege('authenticated', 'public.current_user_has_permission(text,text)', 'execute') THEN
-    missing := missing || 'EXECUTE public.current_user_has_permission for authenticated';
+  IF to_regprocedure('public.current_user_has_permission(text,text)') IS NOT NULL THEN
+    IF NOT has_function_privilege('authenticated', 'public.current_user_has_permission(text,text)', 'execute') THEN
+      missing := missing || 'EXECUTE public.current_user_has_permission for authenticated';
+    END IF;
   END IF;
 
   IF array_length(missing, 1) IS NOT NULL THEN
