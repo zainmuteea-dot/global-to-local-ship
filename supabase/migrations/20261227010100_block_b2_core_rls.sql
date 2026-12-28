@@ -9,7 +9,7 @@
 --    كل كتلة تُنفَّذ وحدها؛ لو فشلت كتلة جدول لا تتأثر الجداول الأخرى، ويمكن إعادة تشغيلها.
 -- 3) الكتلة B2-2 تأخذ لقطة من السياسات والصلاحيات الحالية في rls_backup (batch = 'b2').
 --    سكربت التراجع supabase/rollbacks/20261227010000_block_b_rollback.sql يعتمد عليها.
---    Lقطة b2 لا تكتب فوق نفسها لو أعدت تشغيل الكتلة.
+--    اللقطة b2 لا تكتب فوق نفسها لو أعدت تشغيل الكتلة، ولا تُعتبر مكتملة إلا بصف في block_b_snapshots.
 -- 4) القرارات مبنية على استدعاءات الكود الفعلية في src/ و supabase/functions/ (فُحصت):
 --    - profiles: قراءة الذات + admin/staff. upsert الذات في account/profile.tsx (insert/update للذات).
 --      لا DELETE: حذف الموظفين عبر admin-delete-employee / service_role.
@@ -121,6 +121,7 @@ $preflight_b2$;
 -- ███████████████████████████████████████████████████████████████████████████████
 -- الكتلة B2-2 من 10 — أخذ اللقطة قبل التغيير (rls_backup، batch = b2)
 -- ███████████████████████████████████████████████████████████████████████████████
+-- نفس بنية اللقطة التي حفظتها B1-2 بالضبط (تُستخدم نفس الجداول مع batch = 'b2')
 CREATE SCHEMA IF NOT EXISTS rls_backup;
 REVOKE ALL ON SCHEMA rls_backup FROM PUBLIC, anon, authenticated;
 
@@ -131,6 +132,11 @@ CREATE TABLE IF NOT EXISTS rls_backup.block_b_table_state (
   captured_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (batch, tablename)
 );
+ALTER TABLE rls_backup.block_b_table_state
+  ADD COLUMN IF NOT EXISTS rls_forced boolean,
+  ADD COLUMN IF NOT EXISTS table_owner text,
+  ADD COLUMN IF NOT EXISTS relacl_is_null boolean,
+  ADD COLUMN IF NOT EXISTS relacl_text text;
 
 CREATE TABLE IF NOT EXISTS rls_backup.block_b_policies (
   batch text NOT NULL,
@@ -145,66 +151,136 @@ CREATE TABLE IF NOT EXISTS rls_backup.block_b_policies (
   PRIMARY KEY (batch, tablename, policyname)
 );
 
-CREATE TABLE IF NOT EXISTS rls_backup.block_b_grants (
+CREATE TABLE IF NOT EXISTS rls_backup.block_b_table_acl (
   batch text NOT NULL,
   tablename text NOT NULL,
+  grantor text NOT NULL,
   grantee text NOT NULL,
   privilege_type text NOT NULL,
+  is_grantable boolean NOT NULL,
   captured_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (batch, tablename, grantee, privilege_type)
+  PRIMARY KEY (batch, tablename, grantor, grantee, privilege_type)
+);
+
+CREATE TABLE IF NOT EXISTS rls_backup.block_b_snapshots (
+  batch text PRIMARY KEY,
+  table_count int NOT NULL,
+  policy_count int NOT NULL,
+  acl_count int NOT NULL,
+  client_acl_count int NOT NULL,
+  forced_count int NOT NULL,
+  completed_at timestamptz NOT NULL DEFAULT now()
 );
 
 REVOKE ALL ON ALL TABLES IN SCHEMA rls_backup FROM PUBLIC, anon, authenticated;
 
 DO $snapshot_b2$
 DECLARE
-  t text;
-  n_pol int;
-  n_state int;
-  n_grant int;
+  expected_tables constant text[] := ARRAY[
+    'profiles', 'user_roles', 'payments', 'sales_invoices', 'mobile_app_settings'
+  ];
+  t            text;
+  missing      text[] := '{}';
+  not_table    text[] := '{}';
+  n_state      int;
+  n_forced     int;
+  n_pol        int;
+  n_acl        int;
+  n_client_acl int;
+  no_acl       text[];
 BEGIN
-  IF EXISTS (SELECT 1 FROM rls_backup.block_b_table_state WHERE batch = 'b2') THEN
-    RAISE NOTICE 'B2 snapshot already exists — skipped (original snapshot kept).';
+  IF EXISTS (SELECT 1 FROM rls_backup.block_b_snapshots WHERE batch = 'b2') THEN
+    RAISE NOTICE 'B2 snapshot already complete — skipped (original snapshot kept).';
     RETURN;
   END IF;
 
-  FOREACH t IN ARRAY ARRAY[
-    'profiles', 'user_roles', 'payments', 'sales_invoices', 'mobile_app_settings'
-  ]
-  LOOP
-    IF to_regclass('public.' || quote_ident(t)) IS NULL THEN
-      RAISE NOTICE 'B2 snapshot — table % not found; skipped', t;
-      CONTINUE;
+  IF EXISTS (SELECT 1 FROM rls_backup.block_b_table_state WHERE batch = 'b2')
+     OR EXISTS (SELECT 1 FROM rls_backup.block_b_policies  WHERE batch = 'b2')
+     OR EXISTS (SELECT 1 FROM rls_backup.block_b_table_acl WHERE batch = 'b2') THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: incomplete earlier b2 rows exist without completion marker. Nothing changed — send this message before continuing.';
+  END IF;
+
+  FOREACH t IN ARRAY expected_tables LOOP
+    IF to_regclass(format('public.%I', t)) IS NULL THEN
+      missing := missing || t;
+    ELSIF NOT EXISTS (
+      SELECT 1 FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = t AND c.relkind IN ('r', 'p')
+    ) THEN
+      not_table := not_table || t;
     END IF;
-
-    INSERT INTO rls_backup.block_b_table_state (batch, tablename, rls_enabled)
-    SELECT 'b2', t, c.relrowsecurity
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relname = t
-    ON CONFLICT DO NOTHING;
-
-    INSERT INTO rls_backup.block_b_policies
-      (batch, tablename, policyname, permissive, roles, cmd, qual, with_check)
-    SELECT 'b2', tablename, policyname, permissive, roles, cmd, qual, with_check
-    FROM pg_policies
-    WHERE schemaname = 'public' AND tablename = t
-    ON CONFLICT DO NOTHING;
-
-    INSERT INTO rls_backup.block_b_grants (batch, tablename, grantee, privilege_type)
-    SELECT 'b2', table_name, grantee, privilege_type
-    FROM information_schema.role_table_grants
-    WHERE table_schema = 'public' AND table_name = t
-      AND grantee IN ('anon', 'authenticated', 'PUBLIC')
-    ON CONFLICT DO NOTHING;
   END LOOP;
 
-  SELECT count(*) INTO n_state FROM rls_backup.block_b_table_state WHERE batch = 'b2';
-  SELECT count(*) INTO n_pol   FROM rls_backup.block_b_policies    WHERE batch = 'b2';
-  SELECT count(*) INTO n_grant FROM rls_backup.block_b_grants      WHERE batch = 'b2';
-  RAISE NOTICE 'B2 snapshot saved: % tables, % policies, % grants.', n_state, n_pol, n_grant;
+  IF cardinality(missing) > 0 OR cardinality(not_table) > 0 THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: missing tables %, not ordinary tables %', missing, not_table;
+  END IF;
+
+  INSERT INTO rls_backup.block_b_table_state
+    (batch, tablename, rls_enabled, rls_forced, table_owner, relacl_is_null, relacl_text)
+  SELECT 'b2', c.relname::text, c.relrowsecurity, c.relforcerowsecurity,
+         pg_get_userbyid(c.relowner)::text, c.relacl IS NULL, c.relacl::text
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public' AND c.relname::text = ANY (expected_tables);
+
+  INSERT INTO rls_backup.block_b_policies
+    (batch, tablename, policyname, permissive, roles, cmd, qual, with_check)
+  SELECT 'b2', p.tablename::text, p.policyname::text, p.permissive, p.roles, p.cmd, p.qual, p.with_check
+  FROM pg_policies p
+  WHERE p.schemaname = 'public' AND p.tablename::text = ANY (expected_tables);
+
+  INSERT INTO rls_backup.block_b_table_acl
+    (batch, tablename, grantor, grantee, privilege_type, is_grantable)
+  SELECT 'b2', c.relname::text,
+         pg_get_userbyid(a.grantor)::text,
+         CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END,
+         a.privilege_type, a.is_grantable
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  CROSS JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) a
+  WHERE n.nspname = 'public' AND c.relname::text = ANY (expected_tables);
+
+  SELECT count(*), count(*) FILTER (WHERE rls_forced)
+    INTO n_state, n_forced
+  FROM rls_backup.block_b_table_state WHERE batch = 'b2';
+
+  SELECT count(*) INTO n_pol FROM rls_backup.block_b_policies WHERE batch = 'b2';
+
+  SELECT count(*), count(*) FILTER (WHERE grantee IN ('anon', 'authenticated', 'PUBLIC'))
+    INTO n_acl, n_client_acl
+  FROM rls_backup.block_b_table_acl WHERE batch = 'b2';
+
+  SELECT array_agg(s.tablename) INTO no_acl
+  FROM rls_backup.block_b_table_state s
+  WHERE s.batch = 'b2'
+    AND NOT EXISTS (SELECT 1 FROM rls_backup.block_b_table_acl g
+                    WHERE g.batch = 'b2' AND g.tablename = s.tablename);
+
+  IF n_state <> cardinality(expected_tables) THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: % table states, expected %', n_state, cardinality(expected_tables);
+  END IF;
+  IF n_pol = 0 THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: 0 policies captured — snapshot looks incomplete';
+  END IF;
+  IF no_acl IS NOT NULL THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: no ACL rows for %', no_acl;
+  END IF;
+  IF EXISTS (SELECT 1 FROM rls_backup.block_b_table_state
+             WHERE batch = 'b2' AND (rls_forced IS NULL OR relacl_is_null IS NULL)) THEN
+    RAISE EXCEPTION 'B2 snapshot NOT saved: FORCE RLS / ACL state not captured';
+  END IF;
+
+  INSERT INTO rls_backup.block_b_snapshots
+    (batch, table_count, policy_count, acl_count, client_acl_count, forced_count)
+  VALUES ('b2', n_state, n_pol, n_acl, n_client_acl, n_forced);
+
+  RAISE NOTICE 'B2 snapshot saved: % tables, % policies, % ACL entries (% for anon/authenticated/PUBLIC), % with FORCE RLS.',
+    n_state, n_pol, n_acl, n_client_acl, n_forced;
 END
 $snapshot_b2$;
+
+SELECT * FROM rls_backup.block_b_snapshots WHERE batch = 'b2';
 
 
 -- ███████████████████████████████████████████████████████████████████████████████
