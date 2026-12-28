@@ -33,6 +33,12 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  ORDER_STATUS_STEPS,
+  orderStatusIndex,
+  orderStatusLabel,
+  type OrderStatusKey,
+} from "@/lib/order-status";
 
 const db = supabase as any;
 export const Route = createFileRoute("/admin-tracking")({
@@ -46,15 +52,7 @@ export const Route = createFileRoute("/admin-tracking")({
   ),
 });
 
-type StageCode =
-  | "new"
-  | "payment_review"
-  | "purchased"
-  | "international_warehouse"
-  | "international_transit"
-  | "customs_local"
-  | "out_for_delivery"
-  | "delivered";
+type StageCode = OrderStatusKey;
 type Channel = "app" | "whatsapp";
 type Shipment = {
   id: string;
@@ -73,7 +71,7 @@ type Shipment = {
 };
 type EventRow = {
   id: string;
-  stage_code: StageCode;
+  stage_code: string;
   channel: Channel;
   delivery_state: string;
   event_type: string;
@@ -82,100 +80,91 @@ type EventRow = {
 };
 type StageSmsRow = {
   id: string;
-  stage_code: StageCode;
+  stage_code: string;
   sms_status: "sending" | "accepted" | "failed" | "unknown";
   sms_attempt_count: number;
   sms_error: string | null;
   sms_accepted_at: string | null;
   updated_at: string;
 };
-const STAGES = [
-  {
-    code: "new",
-    title: "استلام الطلب والتدقيق",
+// المراحل بنفس أسماء وترتيب خطوات صفحة تتبع الشحنة (المصدر الموحد src/lib/order-status.ts).
+const STAGE_DETAILS: Record<
+  OrderStatusKey,
+  { location: string; detail: string; icon: typeof Package }
+> = {
+  new: {
     location: "مكتب الاستقبال المركزي",
     detail: "تسجيل الطلب وتدقيق روابط السلع والكميات والمقاسات والألوان.",
     icon: Package,
   },
-  {
-    code: "payment_review",
-    title: "التدقيق المالي والدفع",
+  accepted: {
+    location: "مكتب الاستقبال المركزي",
+    detail: "اعتماد الطلب بعد التدقيق وبدء المعالجة.",
+    icon: ShieldCheck,
+  },
+  pricing: {
     location: "قسم الحسابات والوساطة",
-    detail: "حساب التكلفة والعملات وتأكيد استلام الدفعة.",
+    detail: "حساب التكلفة والعملات والشحن.",
+    icon: Clock3,
+  },
+  priced_waiting_pay: {
+    location: "قسم الحسابات والوساطة",
+    detail: "أُرسل السعر للعميل وبانتظار تأكيد الدفعة.",
     icon: CreditCard,
   },
-  {
-    code: "purchased",
-    title: "الشراء من المتجر الدولي",
+  purchased: {
     location: "الصين / أمريكا / الإمارات / تركيا",
     detail: "إتمام الشراء وإصدار كود الشحن وفاتورة المورد.",
     icon: ShoppingBag,
   },
-  {
-    code: "international_warehouse",
-    title: "وصول مستودع التجميع الدولي",
+  processing: {
     location: "كوانزو / دبي / الرياض",
     detail: "فحص الجودة ومطابقة الوزن والتغليف الآمن.",
     icon: Warehouse,
   },
-  {
-    code: "international_transit",
-    title: "الشحن الدولي في الترانزيت",
+  international_ship: {
     location: "في الطريق إلى الجمهورية اليمنية",
     detail: "انطلاق الشحن الجوي أو البحري نحو الموانئ والمطارات اليمنية.",
     icon: Plane,
   },
-  {
-    code: "customs_local",
-    title: "الجمارك والفرز بالمستودع المحلي",
+  shipped: {
+    location: "المنافذ اليمنية",
+    detail: "وصلت الشحنة إلى اليمن وجارٍ تحويلها للمستودع المحلي.",
+    icon: Layers,
+  },
+  local_warehouse: {
     location: "صنعاء / عدن",
     detail: "التخليص الجمركي والفرز حسب المحافظات والمدن.",
     icon: MapPin,
   },
-  {
-    code: "out_for_delivery",
-    title: "جاري التوصيل مع المندوب",
+  out_for_delivery: {
     location: "مندوب التوصيل الميداني",
     detail: "خرجت الشحنة مع المندوب إلى عنوان العميل.",
     icon: Truck,
   },
-  {
-    code: "delivered",
-    title: "تم التسليم للعميل بنجاح",
+  delivered: {
     location: "عنوان العميل النهائي",
     detail: "تم استلام الطرد وإغلاق الطلب.",
     icon: CheckCircle2,
   },
-] as const;
-const stageCodes = STAGES.map((s) => s.code) as StageCode[];
-const stageIndex = (status: string) => {
-  const s = (status || "").trim().toLowerCase();
-  const aliases: Record<string, StageCode> = {
-    جديد: "new",
-    reviewing: "payment_review",
-    "قيد المراجعة": "new",
-    "استلام الطلب والتدقيق": "new",
-    "تدقيق مالي": "payment_review",
-    payment_review: "payment_review",
-    "التدقيق المالي والدفع": "payment_review",
-    purchased: "purchased",
-    "تم الشراء": "purchased",
-    "قيد الشراء والتجهيز": "purchased",
-    warehouse_china: "international_warehouse",
-    "المستودع الدولي": "international_warehouse",
-    international_warehouse: "international_warehouse",
-    international_ship: "international_transit",
-    shipped: "international_transit",
-    "شحن دولي": "international_transit",
-    local_warehouse: "customs_local",
-    customs_local: "customs_local",
-    "الفرز والتوصيل": "customs_local",
-    out_for_delivery: "out_for_delivery",
-    delivered: "delivered",
-    "تم التسليم": "delivered",
-  };
-  const code = aliases[s] || (stageCodes.includes(s as StageCode) ? (s as StageCode) : "new");
-  return stageCodes.indexOf(code);
+};
+const STAGES = ORDER_STATUS_STEPS.map((s) => ({
+  code: s.key as StageCode,
+  title: s.label,
+  ...STAGE_DETAILS[s.key],
+}));
+const stageCodes = STAGES.map((s) => s.code);
+// القيم القديمة في orders.status تُقرأ عبر الربط الموحد دون تعديلها؛ غير المعروفة تُعامل كأول مرحلة.
+const stageIndex = (status: string) => Math.max(0, orderStatusIndex(status));
+// رموز مراحل SMS الحالية في الخادم لم تتغير؛ هذه المراحل فقط ترسل SMS.
+const SMS_STAGE_CODE: Partial<Record<StageCode, string>> = {
+  priced_waiting_pay: "payment_review",
+  purchased: "purchased",
+  processing: "international_warehouse",
+  international_ship: "international_transit",
+  local_warehouse: "customs_local",
+  out_for_delivery: "out_for_delivery",
+  delivered: "delivered",
 };
 const detectStore = (link: string) => {
   const value = (link || "").toLowerCase();
@@ -630,12 +619,13 @@ function LiveTrackingAdminRoute() {
       }
       await loadHistory(shipment);
       let smsNotice = "";
-      if (action === "advance") {
+      const smsStageCode = SMS_STAGE_CODE[stage.code];
+      if (action === "advance" && smsStageCode) {
         try {
           const { data: smsResult, error: smsError } = await supabase.functions.invoke(
             "send-shipment-stage-sms",
             {
-              body: { orderId: shipment.id, stageCode: stage.code },
+              body: { orderId: shipment.id, stageCode: smsStageCode },
             },
           );
           if (smsError) {
@@ -1097,7 +1087,7 @@ function LiveTrackingAdminRoute() {
                             <span className="sr-only">المرحلة الحالية للطلب {s.trackingCode}</span>
                             <select
                               dir="rtl"
-                              value={current?.code || STAGES[0].code}
+                              value={current?.code || "new"}
                               disabled={busy}
                               onChange={(event) => handleStageSelection(s, event.target.value)}
                               aria-label={`تغيير مرحلة الطلب ${s.trackingCode}`}
@@ -1441,7 +1431,8 @@ function LiveTrackingAdminRoute() {
                 <ul className="mt-3 space-y-2">
                   {smsHistory.map((row) => {
                     const stageTitle =
-                      STAGES.find((item) => item.code === row.stage_code)?.title || row.stage_code;
+                      STAGES.find((item) => item.code === row.stage_code)?.title ||
+                      orderStatusLabel(row.stage_code);
                     const stateLabel =
                       row.sms_status === "accepted"
                         ? "قبل TextBee"

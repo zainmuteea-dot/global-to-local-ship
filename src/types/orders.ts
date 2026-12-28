@@ -1,12 +1,7 @@
-export type OrderStatus =
-  | "new"
-  | "reviewing"
-  | "purchased"
-  | "warehouse_china"
-  | "international_ship"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
+import type { OrderStatusValue } from "@/lib/order-status";
+
+// الحالات من المصدر الموحد src/lib/order-status.ts (نفس خطوات صفحة التتبع في التطبيق).
+export type OrderStatus = OrderStatusValue;
 
 export interface OrderItem {
   id: string;

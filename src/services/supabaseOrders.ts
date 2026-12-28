@@ -1,15 +1,5 @@
 import type { OrderItem } from "@/types/orders";
-
-const STATUS_LABELS: Record<string, string> = {
-  new: "جديد",
-  reviewing: "قيد المراجعة",
-  purchased: "تم الشراء",
-  warehouse_china: "مستودع الصين",
-  international_ship: "شحن دولي",
-  shipped: "تم الشحن",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
-};
+import { orderStatusLabel } from "@/lib/order-status";
 
 export const OrdersService = {
   getLocalOrders(): OrderItem[] {
@@ -25,6 +15,6 @@ export const OrdersService = {
   },
 
   getStatusLabel(status: string): string {
-    return STATUS_LABELS[status] ?? status;
+    return orderStatusLabel(status);
   },
 };

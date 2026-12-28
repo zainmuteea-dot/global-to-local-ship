@@ -52,6 +52,12 @@ import { AddShipmentModal } from "@/components/admin/AddShipmentModal";
 import { QuickScanModal } from "@/components/admin/QuickScanModal";
 import { PrintReceiptModal } from "@/components/admin/PrintReceiptModal";
 import type { OrderItem, OrderStatus } from "@/types/orders";
+import {
+  CANCELLED_ORDER_STATUS,
+  ORDER_STATUS_STEPS,
+  normalizeOrderStatus,
+  type OrderStatusKey,
+} from "@/lib/order-status";
 import type { Tables } from "@/integrations/supabase/types";
 import { computeFundBalances, FUND_OPTIONS, fundLabel } from "@/lib/finance-vouchers";
 
@@ -333,46 +339,15 @@ function AdminNotificationComposer() {
   );
 }
 
-const STATUS_MAP_TO_UI: Record<string, OrderStatus> = {
-  جديد: "new",
-  "قيد المراجعة": "reviewing",
-  "تم الشراء": "purchased",
-  "المستودع الدولي": "warehouse_china",
-  "شحن دولي": "international_ship",
-  "الفرز والتوصيل": "shipped",
-  "تم التسليم": "delivered",
-  ملغي: "cancelled",
-  new: "new",
-  reviewing: "reviewing",
-  purchased: "purchased",
-  warehouse_china: "warehouse_china",
-  international_ship: "international_ship",
-  shipped: "shipped",
-  delivered: "delivered",
-  cancelled: "cancelled",
-};
-
+// أسماء الحالات من المصدر الموحد (نفس خطوات صفحة تتبع الشحنة في التطبيق وبنفس الترتيب).
 const STATUS_MAP_TO_ARABIC: Record<OrderStatus, string> = {
-  new: "جديد",
-  reviewing: "قيد المراجعة",
-  purchased: "تم الشراء",
-  warehouse_china: "المستودع الدولي",
-  international_ship: "شحن دولي",
-  shipped: "الفرز والتوصيل",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
+  ...(Object.fromEntries(ORDER_STATUS_STEPS.map((s) => [s.key, s.label])) as Record<
+    OrderStatusKey,
+    string
+  >),
+  cancelled: CANCELLED_ORDER_STATUS.label,
 };
-
-const STATUS_TEXT: Record<OrderStatus, string> = {
-  new: "تم استلام الطلب والاعتماد",
-  reviewing: "قيد المراجعة واحتساب التكاليف",
-  purchased: "تم الشراء من المتجر الدولي",
-  warehouse_china: "وصلت المستودع الخارجي والتجهيز",
-  international_ship: "بالشحن الدولي (جوي / بحري)",
-  shipped: "وصلت اليمن وجارٍ التوزيع مع المندوب",
-  delivered: "تم التسليم بنجاح للعميل",
-  cancelled: "ملغي",
-};
+const STATUS_TEXT = STATUS_MAP_TO_ARABIC;
 
 export default function AdminOperationsPage() {
   const [activeTab, setActiveTab] = useState<"operations" | "finance" | "employees">("operations");
@@ -402,7 +377,9 @@ export default function AdminOperationsPage() {
   const [pendingPaymentsCount, setPendingPaymentsCount] = useState(0);
   const [newOrdersCount, setNewOrdersCount] = useState(0);
   const [salesInvoicesOrdersCount, setSalesInvoicesOrdersCount] = useState(0);
-  const [routeOrders, setRouteOrders] = useState<Array<{ id: string; tracking_code?: string; status?: string }>>([]);
+  const [routeOrders, setRouteOrders] = useState<
+    Array<{ id: string; tracking_code?: string; status?: string }>
+  >([]);
   const [backupLoading, setBackupLoading] = useState(false);
   const [isPosOpen, setIsPosOpen] = useState(false);
   const [posItemName, setPosItemName] = useState("");
@@ -489,9 +466,8 @@ export default function AdminOperationsPage() {
       .slice(0, 12)
       .map((id: string) => `#${id.replaceAll("-", "").slice(0, 8).toUpperCase()}`)
       .join(" ، ");
-    const moreOrders = pendingMerchantOrders.count > 12
-      ? `، و${pendingMerchantOrders.count - 12} طلبات أخرى`
-      : "";
+    const moreOrders =
+      pendingMerchantOrders.count > 12 ? `، و${pendingMerchantOrders.count - 12} طلبات أخرى` : "";
 
     if (
       window.confirm(
@@ -652,7 +628,8 @@ export default function AdminOperationsPage() {
 
   const fetchSalesInvoicesOrdersCount = async () => {
     try {
-      const clearedAt = typeof window !== "undefined" ? localStorage.getItem("sales_invoices_cleared_at") : null;
+      const clearedAt =
+        typeof window !== "undefined" ? localStorage.getItem("sales_invoices_cleared_at") : null;
       let query = supabase
         .from("orders")
         .select("id", { count: "exact", head: true })
@@ -679,17 +656,13 @@ export default function AdminOperationsPage() {
 
     const channel = supabase
       .channel("admin_sales_invoices_orders_realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "orders" },
-        (payload) => {
-          const newRecord = payload.new as { status?: string } | null;
-          const status = String(newRecord?.status ?? "").toLowerCase();
-          if (["new", "pending", "جديد"].includes(status)) {
-            setSalesInvoicesOrdersCount((prev) => prev + 1);
-          }
-        },
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (payload) => {
+        const newRecord = payload.new as { status?: string } | null;
+        const status = String(newRecord?.status ?? "").toLowerCase();
+        if (["new", "pending", "جديد"].includes(status)) {
+          setSalesInvoicesOrdersCount((prev) => prev + 1);
+        }
+      })
       .subscribe();
 
     return () => {
@@ -753,7 +726,7 @@ export default function AdminOperationsPage() {
     }
 
     const orderNumbers = currentOrders.map(
-      (o: any) => `#${o.tracking_code || o.order_number || String(o.id).slice(0, 8)}`
+      (o: any) => `#${o.tracking_code || o.order_number || String(o.id).slice(0, 8)}`,
     );
     const displayNumbers =
       orderNumbers.length > 8
@@ -933,7 +906,7 @@ export default function AdminOperationsPage() {
         else if (link.includes("alibaba")) store = "Alibaba";
         else if (link.includes("temu")) store = "TEMU";
         else if (link.includes("trendyol")) store = "Trendyol";
-        const uiStatus = STATUS_MAP_TO_UI[item.status] || "new";
+        const uiStatus: OrderStatus = normalizeOrderStatus(item.status) ?? "new";
         return {
           id: String(item.id),
           orderNumber: item.tracking_code || `SQ-${String(item.id).slice(0, 8)}`,
@@ -1032,7 +1005,8 @@ export default function AdminOperationsPage() {
     try {
       const { error } = await supabase
         .from("orders")
-        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        // نحفظ مفتاح الحالة الموحد في نفس الحقل الذي تقرأه صفحة التتبع.
+        .update({ status: newStatus, updated_at: new Date().toISOString() })
         .eq("id", orderId);
       if (error) throw error;
 
@@ -1044,12 +1018,14 @@ export default function AdminOperationsPage() {
 
       // Send one TextBee notice for each mapped shipment milestone. The server
       // validates the persisted status and deduplicates by (order, stage).
-      const stageSmsCode: Record<string, string> = {
-        reviewing: "payment_review",
+      // رموز مراحل SMS الحالية في الخادم (لم تتغير)، مقابل الحالات الموحدة.
+      const stageSmsCode: Partial<Record<OrderStatus, string>> = {
+        priced_waiting_pay: "payment_review",
         purchased: "purchased",
-        warehouse_china: "international_warehouse",
+        processing: "international_warehouse",
         international_ship: "international_transit",
-        shipped: "customs_local",
+        local_warehouse: "customs_local",
+        out_for_delivery: "out_for_delivery",
         delivered: "delivered",
       };
       let stageSmsNotice = "";
@@ -1174,7 +1150,7 @@ export default function AdminOperationsPage() {
       phone: newOrder.customerPhone,
       product_link: `https://${newOrder.storeName.toLowerCase()}.com`,
       product_name: newOrder.productTitle,
-      status: STATUS_MAP_TO_ARABIC[newOrder.status] || "جديد",
+      status: normalizeOrderStatus(newOrder.status) ?? "new",
       notes: newOrder.customerCity || "صنعاء",
       ...(hasValidOriginalPrice
         ? {
@@ -1263,7 +1239,7 @@ export default function AdminOperationsPage() {
   // المؤشرات KPIs
   const totalShipments = orders.length;
   const transitShipments = orders.filter((o) =>
-    ["purchased", "warehouse_china", "international_ship"].includes(o.status),
+    ["purchased", "processing", "international_ship", "shipped"].includes(o.status),
   ).length;
   const deliveredShipments = orders.filter((o) => o.status === "delivered").length;
   const yerReceipts = vouchers
@@ -1280,14 +1256,17 @@ export default function AdminOperationsPage() {
   const totalCollectedYER = ordersLoadedFromDatabase
     ? dashboardOrders.reduce((total, order) => total + (order.totalCostYER ?? 0), 0)
     : null;
-  const hasCollectedYER = ordersLoadedFromDatabase && dashboardOrders.some((order) => order.totalCostYER != null);
+  const hasCollectedYER =
+    ordersLoadedFromDatabase && dashboardOrders.some((order) => order.totalCostYER != null);
   const dashboardStats: DashboardStats = {
     activeShipments: ordersLoadedFromDatabase
       ? dashboardOrders.filter((order) => !["delivered", "cancelled"].includes(order.status)).length
       : null,
     registeredCustomers: registeredCustomersCount,
     followUpOrders: ordersLoadedFromDatabase
-      ? dashboardOrders.filter((order) => ["new", "reviewing"].includes(order.status)).length
+      ? dashboardOrders.filter((order) =>
+          ["new", "accepted", "pricing", "priced_waiting_pay"].includes(order.status),
+        ).length
       : null,
     completedShipments: ordersLoadedFromDatabase
       ? dashboardOrders.filter((order) => order.status === "delivered").length
@@ -1302,7 +1281,7 @@ export default function AdminOperationsPage() {
     tone:
       order.status === "delivered"
         ? "green"
-        : ["new", "reviewing"].includes(order.status)
+        : ["new", "accepted", "pricing", "priced_waiting_pay"].includes(order.status)
           ? "orange"
           : "blue",
   }));
@@ -1366,7 +1345,9 @@ export default function AdminOperationsPage() {
               padding: "8px 16px",
             }}
           >
-            <span className="text-[18px] leading-none" aria-hidden="true">📦</span>
+            <span className="text-[18px] leading-none" aria-hidden="true">
+              📦
+            </span>
             <span>طلبات العملاء</span>
             {newOrdersCount > 0 && (
               <span
@@ -1410,7 +1391,9 @@ export default function AdminOperationsPage() {
             onClick={() => navigateTo("/admin/payments")}
             className="relative inline-flex min-h-10 items-center gap-2 bg-[#198754] text-white font-bold px-5 py-3 rounded-[10px] text-[16px] transition-opacity hover:opacity-90 active:scale-[0.98] shadow-sm"
           >
-            <span className="text-[18px] leading-none" aria-hidden="true">💳</span>
+            <span className="text-[18px] leading-none" aria-hidden="true">
+              💳
+            </span>
             <span>طرق الدفع</span>
             {pendingPaymentsCount > 0 && (
               <span className="absolute -top-2 -left-2 bg-[#DC3545] text-white text-[12px] font-bold w-[22px] h-[22px] rounded-full flex items-center justify-center animate-pulse shadow-md">
@@ -1438,7 +1421,9 @@ export default function AdminOperationsPage() {
               padding: "8px 16px",
             }}
           >
-            <span className="text-[18px] leading-none" aria-hidden="true">🚚</span>
+            <span className="text-[18px] leading-none" aria-hidden="true">
+              🚚
+            </span>
             <span>توزيع الطلبات على المسارات</span>
             {routeOrders.length > 0 && (
               <span
@@ -1463,7 +1448,9 @@ export default function AdminOperationsPage() {
             aria-label={`إدارة سوق التجار على المسارات، ${pendingMerchantOrders?.count ?? 0} طلبات جديدة`}
           >
             <Store className="size-4 shrink-0" aria-hidden="true" />
-            <span className="whitespace-normal text-right sm:whitespace-nowrap">إدارة سوق التجار على المسارات</span>
+            <span className="whitespace-normal text-right sm:whitespace-nowrap">
+              إدارة سوق التجار على المسارات
+            </span>
             {(pendingMerchantOrders?.count ?? 0) > 0 && (
               <span
                 className="absolute -left-2 -top-2 grid size-5 place-items-center rounded-full bg-red-600 text-[10px] font-black text-white shadow-md animate-bounce"
@@ -1602,7 +1589,7 @@ export default function AdminOperationsPage() {
               </small>
             </span>
             <span className="rounded-xl bg-white px-3 py-2 text-lg font-black text-orange-700">
-              {orders.filter((o) => o.status === "shipped").length}
+              {orders.filter((o) => o.status === "local_warehouse").length}
             </span>
           </button>
         </section>
@@ -1719,7 +1706,7 @@ export default function AdminOperationsPage() {
               {[
                 {
                   label: "طلبات قيد المراجعة",
-                  count: orders.filter((o) => o.status === "reviewing").length,
+                  count: orders.filter((o) => ["accepted", "pricing"].includes(o.status)).length,
                   color: "bg-amber-500",
                 },
                 {
@@ -1957,13 +1944,11 @@ export default function AdminOperationsPage() {
                         }
                         className="mt-1 min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-[#0A2540] outline-none transition focus:border-[#0284C7] focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
                       >
-                        <option value="new">1. استلام الطلب والاعتماد</option>
-                        <option value="reviewing">2. تدقيق التكاليف والأوزان</option>
-                        <option value="purchased">3. الشراء من المتجر الدولي</option>
-                        <option value="warehouse_china">4. وصول المستودع الدولي</option>
-                        <option value="international_ship">5. الشحن الدولي (جوي/بحري)</option>
-                        <option value="shipped">6. الفرز والتسليم للمندوب</option>
-                        <option value="delivered">7. تم التسليم بنجاح</option>
+                        {ORDER_STATUS_STEPS.map((step, i) => (
+                          <option key={step.key} value={step.key}>
+                            {i + 1}. {step.label}
+                          </option>
+                        ))}
                         <option value="cancelled">إلغاء الطلب</option>
                       </select>
                     </label>
@@ -2092,13 +2077,11 @@ export default function AdminOperationsPage() {
                               }
                               className="w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-2 text-[10px] font-bold text-[#0A2540] sm:px-2 sm:text-xs outline-none transition focus:border-[#0284C7] focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
                             >
-                              <option value="new">1. استلام الطلب والاعتماد</option>
-                              <option value="reviewing">2. تدقيق التكاليف والأوزان</option>
-                              <option value="purchased">3. الشراء من المتجر الدولي</option>
-                              <option value="warehouse_china">4. وصول المستودع الدولي</option>
-                              <option value="international_ship">5. الشحن الدولي (جوي/بحري)</option>
-                              <option value="shipped">6. الفرز والتسليم للمندوب</option>
-                              <option value="delivered">7. تم التسليم بنجاح</option>
+                              {ORDER_STATUS_STEPS.map((step, i) => (
+                                <option key={step.key} value={step.key}>
+                                  {i + 1}. {step.label}
+                                </option>
+                              ))}
                               <option value="cancelled">إلغاء الطلب</option>
                             </select>
                           </td>
@@ -2159,12 +2142,18 @@ export default function AdminOperationsPage() {
               لحظياً.
             </div>
             {vouchersError && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-800">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-800"
+              >
                 {vouchersError}
               </p>
             )}
             {voucherNotice?.type === "success" && (
-              <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">
+              <p
+                role="status"
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800"
+              >
                 {voucherNotice.message}
               </p>
             )}
@@ -2233,7 +2222,10 @@ export default function AdminOperationsPage() {
               </button>
             </div>
 
-            <section className="rounded-2xl border border-sky-100 bg-white shadow-xs" aria-label="آخر السندات">
+            <section
+              className="rounded-2xl border border-sky-100 bg-white shadow-xs"
+              aria-label="آخر السندات"
+            >
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <h3 className="text-sm font-black text-[#0A2540]">آخر السندات المالية</h3>
                 <span className="text-xs text-slate-500">{vouchers.length} سند</span>
@@ -2245,7 +2237,10 @@ export default function AdminOperationsPage() {
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {vouchers.slice(0, 15).map((voucher) => (
-                    <li key={voucher.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <li
+                      key={voucher.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                    >
                       <div className="min-w-0">
                         <p className="font-bold text-[#0A2540]">
                           {voucher.voucher_type === "receipt" ? "سند قبض" : "سند صرف"} •{" "}
@@ -2292,7 +2287,8 @@ export default function AdminOperationsPage() {
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900"
             >
               <span>
-                هذه بطاقات تواصل سريعة. حسابات الموظفين الفعلية وصلاحياتهم تُدار من صفحة إدارة الموظفين.
+                هذه بطاقات تواصل سريعة. حسابات الموظفين الفعلية وصلاحياتهم تُدار من صفحة إدارة
+                الموظفين.
               </span>
               <button
                 type="button"
@@ -2516,7 +2512,10 @@ export default function AdminOperationsPage() {
             </div>
 
             {voucherNotice?.type === "error" && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800"
+              >
                 {voucherNotice.message}
               </p>
             )}
