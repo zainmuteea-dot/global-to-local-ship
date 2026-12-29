@@ -56,14 +56,6 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- تتبع الشحنات -->
-  <url>
-    <loc>https://alsouq-alshamel.vercel.app/track</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-
   <!-- بوابة التاجر -->
   <url>
     <loc>https://alsouq-alshamel.vercel.app/merchant</loc>

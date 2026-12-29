@@ -22,6 +22,7 @@ export const Route = createFileRoute("/login")({
         name: "description",
         content: "تسجيل الدخول إلى حسابك في السوق الشامل لمتابعة طلباتك وشحناتك الدولية.",
       },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: LoginPage,
