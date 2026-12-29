@@ -59,11 +59,7 @@ function clearPhoneFromUrl(): void {
   const url = new URL(window.location.href);
   if (!url.searchParams.has("phone")) return;
   url.searchParams.delete("phone");
-  window.history.replaceState(
-    window.history.state,
-    "",
-    `${url.pathname}${url.search}${url.hash}`,
-  );
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 // دالة قراءة رقم الهاتف فورياً من ذاكرة المتصفح
@@ -696,9 +692,7 @@ export function TrackPage() {
                   <span className="text-[#0F4C81] block mb-1 font-bold">الحالة الحالية:</span>
                   <span
                     className={`font-black text-white bg-gradient-to-r px-3 py-1 rounded-lg inline-block shadow-2xs ${
-                      cancelledOrder
-                        ? "from-rose-600 to-red-700"
-                        : "from-[#FF7A00] to-[#EA580C]"
+                      cancelledOrder ? "from-rose-600 to-red-700" : "from-[#FF7A00] to-[#EA580C]"
                     }`}
                   >
                     {getOrderStatusLabel(order.status)}

@@ -1,6 +1,6 @@
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   new: "تم استلام الطلب",
-  "جديد": "تم استلام الطلب",
+  جديد: "تم استلام الطلب",
   pending: "قيد المراجعة",
   awaiting_review: "قيد المراجعة",
   reviewing: "قيد المراجعة",
@@ -33,8 +33,8 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   rejected: "مرفوض",
   cancelled: "ملغي",
   canceled: "ملغي",
-  "ملغي": "ملغي",
-  "ملغى": "ملغي",
+  ملغي: "ملغي",
+  ملغى: "ملغي",
 };
 
 const CANCELLED_STATUSES = new Set(["cancelled", "canceled", "ملغي", "ملغى"]);

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ORDER_STATUS_LABELS,
-  getOrderStatusLabel,
-  isCancelledStatus,
-} from "@/lib/order-status";
+import { ORDER_STATUS_LABELS, getOrderStatusLabel, isCancelledStatus } from "@/lib/order-status";
 
 const CANONICAL_STATUSES = [
   "new",
@@ -45,7 +41,7 @@ describe("getOrderStatusLabel", () => {
   it("returns an Arabic label for every status the app can store", () => {
     for (const status of [...CANONICAL_STATUSES, ...LEGACY_STATUSES]) {
       const label = getOrderStatusLabel(status);
-      if (/^[\x00-\x7F]+$/.test(status)) {
+      if (/[A-Za-z]/.test(status)) {
         expect(label).not.toBe(status);
       }
       expect(label).not.toBe("");

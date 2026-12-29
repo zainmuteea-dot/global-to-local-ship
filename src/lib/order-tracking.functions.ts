@@ -19,7 +19,8 @@ export const findTrackedOrder = createServerFn({ method: "POST" })
   .inputValidator((data) => trackingInput.parse(data))
   .handler(async ({ data }): Promise<TrackedOrder | null> => {
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { getSupabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const supabaseAdmin = await getSupabaseAdmin();
       const { data: rows, error } = await supabaseAdmin.rpc("track_order", {
         _code: data.code,
         _phone: data.phone,

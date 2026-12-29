@@ -3,8 +3,9 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   vite: {
     server: {
+      // يبدأ من PORT إن وُجد، وإذا كان المنفذ مشغولًا يختار Vite المنفذ الحر التالي بدل إيقاف التشغيل.
       port: Number(process.env["PORT"] ?? 8080),
-      strictPort: true,
+      strictPort: false,
     },
   },
   // يستخدم Vercel preset عند البناء على Vercel،
