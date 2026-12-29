@@ -2,6 +2,8 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   vite: {
+    // ذاكرة مؤقتة مستقلة لكل عملية تطوير حتى لا تتعارض نسخ الخادم المتزامنة على نفس ملفات الاعتماديات.
+    cacheDir: `/tmp/v0-vite-cache-${process.pid}`,
     server: {
       // يبدأ من PORT إن وُجد، وإذا كان المنفذ مشغولًا يختار Vite المنفذ الحر التالي بدل إيقاف التشغيل.
       port: Number(process.env["PORT"] ?? 8080),
