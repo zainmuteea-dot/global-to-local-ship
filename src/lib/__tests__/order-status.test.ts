@@ -45,9 +45,12 @@ describe("getOrderStatusLabel", () => {
   it("returns an Arabic label for every status the app can store", () => {
     for (const status of [...CANONICAL_STATUSES, ...LEGACY_STATUSES]) {
       const label = getOrderStatusLabel(status);
-      expect(label).not.toBe(status);
+      if (/^[\x00-\x7F]+$/.test(status)) {
+        expect(label).not.toBe(status);
+      }
       expect(label).not.toBe("");
       expect(label).not.toBe("قيد المتابعة");
+      expect(label).toMatch(/[\u0600-\u06FF]/);
     }
   });
 
