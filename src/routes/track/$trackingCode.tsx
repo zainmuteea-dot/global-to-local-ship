@@ -16,12 +16,19 @@ import {
   Volume2,
   VolumeX,
   Warehouse,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { findTrackedOrder } from "@/lib/order-tracking.functions";
+import { getOrderStatusLabel, isCancelledStatus } from "@/lib/order-status";
 
 export const Route = createFileRoute("/track/$trackingCode")({
-  head: () => ({ meta: [{ title: "مسار الشحنة — السوق الشامل" }] }),
+  head: () => ({
+    meta: [
+      { title: "مسار الشحنة — السوق الشامل" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: TrackingDetailPage,
 });
 
@@ -96,18 +103,29 @@ type TrackedOrder = {
 const stepCodes: StepCode[] = STEPS.map((step) => step.key);
 
 function getStepIndex(rawStatus: string): number {
+  if (isCancelledStatus(rawStatus)) return -1;
   const status = (rawStatus || "").trim().toLowerCase();
   const legacyStatuses: Record<string, StepCode> = {
     جديد: "new",
     reviewing: "new",
+    pending: "new",
+    awaiting_review: "new",
+    accepted: "new",
+    confirmed: "new",
     "قيد المراجعة": "new",
+    pricing: "payment_review",
+    "قيد التسعير": "payment_review",
+    priced_waiting_pay: "payment_review",
+    "بانتظار الدفع": "payment_review",
     "قيد الشراء والتجهيز": "purchased",
+    processing: "purchased",
     warehouse_china: "international_warehouse",
     "المستودع الدولي": "international_warehouse",
     international_ship: "international_transit",
     shipped: "international_transit",
     "شحن دولي": "international_transit",
     local_warehouse: "customs_local",
+    out_for_delivery: "out_for_delivery",
     "الفرز والتوصيل": "customs_local",
     "تم التسليم": "delivered",
   };
@@ -206,9 +224,7 @@ function TrackingDetailPage() {
         };
 
         if (previousStatus.current && previousStatus.current !== safeOrder.status) {
-          setBanner(
-            `تحديث جديد: ${STEPS[getStepIndex(safeOrder.status)]?.title ?? "تحديث الحالة"}`,
-          );
+          setBanner(`تحديث جديد: ${getOrderStatusLabel(safeOrder.status)}`);
           if (soundOn) playNotificationSound();
         }
         previousStatus.current = safeOrder.status;
@@ -327,8 +343,11 @@ function TrackingDetailPage() {
     );
   }
 
+  const cancelledOrder = isCancelledStatus(order.status);
   const activeStep = getStepIndex(order.status);
-  const progress = Math.round((activeStep / (STEPS.length - 1)) * 100);
+  const progress = cancelledOrder
+    ? 0
+    : Math.round((Math.max(activeStep, 0) / (STEPS.length - 1)) * 100);
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#FDF8EE] px-4 pb-14 pt-5 font-body">
@@ -351,8 +370,12 @@ function TrackingDetailPage() {
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e8d7bb] bg-white p-4 shadow-sm">
           <div>
             <p className="text-xs text-slate-500">حالة الشحنة</p>
-            <h1 className="mt-1 font-black text-[#4A3728]">
-              {STEPS[activeStep]?.title ?? "قيد المتابعة"}
+            <h1
+              className={`mt-1 font-black ${cancelledOrder ? "text-rose-800" : "text-[#4A3728]"}`}
+            >
+              {cancelledOrder
+                ? "تم إلغاء الطلب"
+                : (STEPS[activeStep]?.title ?? getOrderStatusLabel(order.status))}
             </h1>
             {refreshing && <p className="mt-1 text-xs text-slate-500">جارٍ تحديث الحالة...</p>}
           </div>
@@ -389,23 +412,47 @@ function TrackingDetailPage() {
             </p>
           </div>
           <div className="text-left">
-            <p className="text-xs text-slate-500">نسبة الإنجاز</p>
-            <p className="font-black text-emerald-700">{progress}%</p>
+            {cancelledOrder ? (
+              <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black text-rose-800">
+                ملغي
+              </span>
+            ) : (
+              <>
+                <p className="text-xs text-slate-500">نسبة الإنجاز</p>
+                <p className="font-black text-emerald-700">{progress}%</p>
+              </>
+            )}
           </div>
         </section>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-white"
-          role="progressbar"
-          aria-label="نسبة إنجاز الشحنة"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-        >
+        {cancelledOrder ? (
+          <section
+            role="status"
+            className="mt-3 flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-900"
+          >
+            <XCircle className="mt-0.5 size-5 shrink-0 text-rose-600" aria-hidden="true" />
+            <div>
+              <p className="font-black">تم إلغاء هذا الطلب</p>
+              <p className="mt-1 text-xs leading-6 text-rose-800">
+                لم يعد الطلب قيد التنفيذ، ولن تتحدث مراحله بعد الآن. إذا كان لديك استفسار تواصل مع
+                خدمة العملاء.
+              </p>
+            </div>
+          </section>
+        ) : (
           <div
-            className="h-full rounded-full bg-emerald-500 transition-all"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+            className="mt-2 h-2 overflow-hidden rounded-full bg-white"
+            role="progressbar"
+            aria-label="نسبة إنجاز الشحنة"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
 
         <section className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-[#e8d7bb] bg-white p-4 text-sm">
           <div>
@@ -436,14 +483,14 @@ function TrackingDetailPage() {
           <ol className="space-y-5">
             {STEPS.map((step, index) => {
               const Icon = step.icon;
-              const complete = index < activeStep;
-              const current = index === activeStep;
+              const complete = !cancelledOrder && index < activeStep;
+              const current = !cancelledOrder && index === activeStep;
               return (
                 <li key={step.key} className="relative flex gap-3">
                   {index < STEPS.length - 1 && (
                     <span
                       className={`absolute right-4 top-9 h-[calc(100%+12px)] w-0.5 ${
-                        index < activeStep ? "bg-emerald-500" : "bg-slate-200"
+                        !cancelledOrder && index < activeStep ? "bg-emerald-500" : "bg-slate-200"
                       }`}
                       aria-hidden="true"
                     />

@@ -18,22 +18,31 @@ export type TrackedOrder = {
 export const findTrackedOrder = createServerFn({ method: "POST" })
   .inputValidator((data) => trackingInput.parse(data))
   .handler(async ({ data }): Promise<TrackedOrder | null> => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin.rpc("track_order", {
-      _code: data.code,
-      _phone: data.phone,
-    });
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: rows, error } = await supabaseAdmin.rpc("track_order", {
+        _code: data.code,
+        _phone: data.phone,
+      });
 
-    if (error) throw new Error("تعذر البحث عن الطلب حالياً");
-    const order = rows?.[0];
-    if (!order) return null;
+      if (error) throw error;
+      const order = rows?.[0];
+      if (!order) return null;
 
-    return {
-      trackingCode: order.tracking_code,
-      status: order.status,
-      customerPhone: order.customer_phone,
-      productName: order.product_name,
-      createdAt: order.created_at,
-      updatedAt: order.updated_at,
-    };
+      return {
+        trackingCode: order.tracking_code,
+        status: order.status,
+        customerPhone: order.customer_phone,
+        productName: order.product_name,
+        createdAt: order.created_at,
+        updatedAt: order.updated_at,
+      };
+    } catch (error) {
+      // تفاصيل الخطأ تبقى في سجلات الخادم فقط؛ العميل لا يرى أسماء متغيرات أو مسارات.
+      console.error("[track_order] lookup failed", {
+        code: (error as { code?: string } | null)?.code,
+        message: (error as { message?: string } | null)?.message,
+      });
+      throw new Error("تعذر البحث عن الطلب حالياً");
+    }
   });
