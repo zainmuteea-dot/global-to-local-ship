@@ -5,8 +5,8 @@ export default defineConfig({
     // ذاكرة مؤقتة مستقلة لكل عملية تطوير حتى لا تتعارض نسخ الخادم المتزامنة على نفس ملفات الاعتماديات.
     cacheDir: `/tmp/v0-vite-cache-${process.pid}`,
     server: {
-      // يبدأ من PORT إن وُجد، وإذا كان المنفذ مشغولًا يختار Vite المنفذ الحر التالي بدل إيقاف التشغيل.
-      port: Number(process.env["PORT"] ?? 8080),
+      // يبدأ من DEV_PORT (منفذ المعاينة) ثم PORT إن وُجد، وإذا كان المنفذ مشغولًا يختار Vite المنفذ الحر التالي بدل إيقاف التشغيل.
+      port: Number(process.env["DEV_PORT"] ?? process.env["PORT"] ?? 8080),
       strictPort: false,
     },
   },
