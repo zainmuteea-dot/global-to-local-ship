@@ -2,9 +2,12 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   vite: {
+    // ذاكرة مؤقتة مستقلة لكل عملية تطوير حتى لا تتعارض نسخ الخادم المتزامنة على نفس ملفات الاعتماديات.
+    cacheDir: `/tmp/v0-vite-cache-${process.pid}`,
     server: {
-      port: Number(process.env["PORT"] ?? 8080),
-      strictPort: true,
+      // يبدأ من DEV_PORT (منفذ المعاينة) ثم PORT إن وُجد، وإذا كان المنفذ مشغولًا يختار Vite المنفذ الحر التالي بدل إيقاف التشغيل.
+      port: Number(process.env["DEV_PORT"] ?? process.env["PORT"] ?? 8080),
+      strictPort: false,
     },
   },
   // يستخدم Vercel preset عند البناء على Vercel،

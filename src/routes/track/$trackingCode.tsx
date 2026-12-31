@@ -4,10 +4,13 @@ import {
   ArrowRight,
   Bell,
   Check,
+  CheckCircle2,
   CreditCard,
+  DollarSign,
   Home,
   MapPin,
   Package,
+  PackageCheck,
   PackageSearch,
   Plane,
   Printer,
@@ -16,75 +19,92 @@ import {
   Volume2,
   VolumeX,
   Warehouse,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { findTrackedOrder } from "@/lib/order-tracking.functions";
+import {
+  ORDER_STATUS_STEPS,
+  normalizeOrderStatus,
+  orderStatusIndex,
+  orderStatusLabel,
+  type OrderStatusKey,
+} from "@/lib/order-status";
 
 export const Route = createFileRoute("/track/$trackingCode")({
-  head: () => ({ meta: [{ title: "مسار الشحنة — السوق الشامل" }] }),
+  head: () => ({
+    meta: [
+      { title: "مسار الشحنة — السوق الشامل" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: TrackingDetailPage,
 });
 
-const STEPS = [
-  {
-    key: "new",
-    title: "استلام الطلب والتدقيق",
+// الأسماء والترتيب تأتي من المصدر الموحد ORDER_STATUS_STEPS؛ هنا وصف وأيقونة كل مرحلة فقط.
+const STEP_META: Record<
+  OrderStatusKey,
+  { location: string; desc: string; icon: typeof Package }
+> = {
+  new: {
     location: "مكتب الاستقبال المركزي",
     desc: "تسجيل الطلب وتدقيق روابط السلع والكميات والمقاسات والألوان.",
     icon: Package,
   },
-  {
-    key: "payment_review",
-    title: "التدقيق المالي والدفع",
+  accepted: {
+    location: "قسم خدمة العملاء",
+    desc: "تم قبول الطلب والموافقة على متابعة إجراءات الشراء.",
+    icon: CheckCircle2,
+  },
+  pricing: {
+    location: "قسم الحسابات",
+    desc: "جاري حساب التكلفة والعملات لتحديد السعر النهائي للطلب.",
+    icon: DollarSign,
+  },
+  priced_waiting_pay: {
     location: "قسم الحسابات والوساطة",
-    desc: "حساب التكلفة والعملات وتأكيد استلام الدفعة.",
+    desc: "تم تسعير الطلب وهو بانتظار تأكيد الدفع.",
     icon: CreditCard,
   },
-  {
-    key: "purchased",
-    title: "الشراء من المتجر الدولي",
+  purchased: {
     location: "الصين / أمريكا / الإمارات / تركيا",
-    desc: "إتمام الشراء وإصدار كود الشحن وفاتورة المورد.",
+    desc: "إتمام الشراء من المتجر الأصلي وإصدار كود الشحن وفاتورة المورد.",
     icon: ShoppingBag,
   },
-  {
-    key: "international_warehouse",
-    title: "وصول مستودع التجميع الدولي",
-    location: "كوانزو / دبي / الرياض",
-    desc: "فحص الجودة ومطابقة الوزن والتغليف الآمن.",
+  processing: {
+    location: "مستودع التجميع الدولي",
+    desc: "استلام السلع وفحص الجودة ومطابقة الوزن والتغليف الآمن.",
     icon: Warehouse,
   },
-  {
-    key: "international_transit",
-    title: "الشحن الدولي في الترانزيت",
+  international_ship: {
     location: "في الطريق إلى الجمهورية اليمنية",
     desc: "انطلاق الشحن الجوي أو البحري نحو اليمن.",
     icon: Plane,
   },
-  {
-    key: "customs_local",
-    title: "الجمارك والفرز بالمستودع المحلي",
+  shipped: {
+    location: "شركة الشحن الدولي",
+    desc: "تم شحن الطرد وتسليمه لشركة الشحن الدولي.",
+    icon: PackageCheck,
+  },
+  local_warehouse: {
     location: "صنعاء / عدن",
-    desc: "التخليص الجمركي والفرز حسب المحافظات والمدن.",
+    desc: "التخليص الجمركي والفرز حسب المحافظات والمدن في المستودع المحلي.",
     icon: MapPin,
   },
-  {
-    key: "out_for_delivery",
-    title: "جاري التوصيل مع المندوب",
+  out_for_delivery: {
     location: "مندوب التوصيل الميداني",
     desc: "خرجت الشحنة مع المندوب إلى عنوان العميل.",
     icon: Truck,
   },
-  {
-    key: "delivered",
-    title: "تم التسليم للعميل بنجاح",
+  delivered: {
     location: "عنوان العميل النهائي",
     desc: "تم استلام الطرد وإغلاق الطلب.",
     icon: Home,
   },
-] as const;
+};
 
-type StepCode = (typeof STEPS)[number]["key"];
+const STEPS = ORDER_STATUS_STEPS.map((step) => ({ ...step, ...STEP_META[step.key] }));
+
 type TrackedOrder = {
   trackingCode: string;
   status: string;
@@ -92,29 +112,6 @@ type TrackedOrder = {
   createdAt: string;
   updatedAt: string;
 };
-
-const stepCodes: StepCode[] = STEPS.map((step) => step.key);
-
-function getStepIndex(rawStatus: string): number {
-  const status = (rawStatus || "").trim().toLowerCase();
-  const legacyStatuses: Record<string, StepCode> = {
-    جديد: "new",
-    reviewing: "new",
-    "قيد المراجعة": "new",
-    "قيد الشراء والتجهيز": "purchased",
-    warehouse_china: "international_warehouse",
-    "المستودع الدولي": "international_warehouse",
-    international_ship: "international_transit",
-    shipped: "international_transit",
-    "شحن دولي": "international_transit",
-    local_warehouse: "customs_local",
-    "الفرز والتوصيل": "customs_local",
-    "تم التسليم": "delivered",
-  };
-  const normalized = legacyStatuses[status] ?? status;
-  const index = stepCodes.indexOf(normalized as StepCode);
-  return index < 0 ? 0 : index;
-}
 
 function playNotificationSound() {
   try {
@@ -206,9 +203,7 @@ function TrackingDetailPage() {
         };
 
         if (previousStatus.current && previousStatus.current !== safeOrder.status) {
-          setBanner(
-            `تحديث جديد: ${STEPS[getStepIndex(safeOrder.status)]?.title ?? "تحديث الحالة"}`,
-          );
+          setBanner(`تحديث جديد: ${orderStatusLabel(safeOrder.status)}`);
           if (soundOn) playNotificationSound();
         }
         previousStatus.current = safeOrder.status;
@@ -327,8 +322,9 @@ function TrackingDetailPage() {
     );
   }
 
-  const activeStep = getStepIndex(order.status);
-  const progress = Math.round((activeStep / (STEPS.length - 1)) * 100);
+  const cancelledOrder = normalizeOrderStatus(order.status) === "cancelled";
+  const activeStep = cancelledOrder ? -1 : orderStatusIndex(order.status);
+  const progress = activeStep < 0 ? 0 : Math.round((activeStep / (STEPS.length - 1)) * 100);
 
   return (
     <div dir="rtl" className="min-h-screen bg-[#FDF8EE] px-4 pb-14 pt-5 font-body">
@@ -351,8 +347,10 @@ function TrackingDetailPage() {
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e8d7bb] bg-white p-4 shadow-sm">
           <div>
             <p className="text-xs text-slate-500">حالة الشحنة</p>
-            <h1 className="mt-1 font-black text-[#4A3728]">
-              {STEPS[activeStep]?.title ?? "قيد المتابعة"}
+            <h1
+              className={`mt-1 font-black ${cancelledOrder ? "text-rose-800" : "text-[#4A3728]"}`}
+            >
+              {cancelledOrder ? "تم إلغاء الطلب" : orderStatusLabel(order.status)}
             </h1>
             {refreshing && <p className="mt-1 text-xs text-slate-500">جارٍ تحديث الحالة...</p>}
           </div>
@@ -389,23 +387,47 @@ function TrackingDetailPage() {
             </p>
           </div>
           <div className="text-left">
-            <p className="text-xs text-slate-500">نسبة الإنجاز</p>
-            <p className="font-black text-emerald-700">{progress}%</p>
+            {cancelledOrder ? (
+              <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black text-rose-800">
+                ملغي
+              </span>
+            ) : (
+              <>
+                <p className="text-xs text-slate-500">نسبة الإنجاز</p>
+                <p className="font-black text-emerald-700">{progress}%</p>
+              </>
+            )}
           </div>
         </section>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-white"
-          role="progressbar"
-          aria-label="نسبة إنجاز الشحنة"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-        >
+        {cancelledOrder ? (
+          <section
+            role="status"
+            className="mt-3 flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-900"
+          >
+            <XCircle className="mt-0.5 size-5 shrink-0 text-rose-600" aria-hidden="true" />
+            <div>
+              <p className="font-black">تم إلغاء هذا الطلب</p>
+              <p className="mt-1 text-xs leading-6 text-rose-800">
+                لم يعد الطلب قيد التنفيذ، ولن تتحدث مراحله بعد الآن. إذا كان لديك استفسار تواصل مع
+                خدمة العملاء.
+              </p>
+            </div>
+          </section>
+        ) : (
           <div
-            className="h-full rounded-full bg-emerald-500 transition-all"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+            className="mt-2 h-2 overflow-hidden rounded-full bg-white"
+            role="progressbar"
+            aria-label="نسبة إنجاز الشحنة"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
 
         <section className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-[#e8d7bb] bg-white p-4 text-sm">
           <div>
@@ -432,18 +454,18 @@ function TrackingDetailPage() {
         )}
 
         <section className="mt-5 rounded-2xl border border-[#e8d7bb] bg-white p-5 shadow-sm">
-          <h2 className="mb-5 font-black text-[#4A3728]">المراحل الثماني للشحنة</h2>
+          <h2 className="mb-5 font-black text-[#4A3728]">المراحل الإحدى عشرة للشحنة</h2>
           <ol className="space-y-5">
             {STEPS.map((step, index) => {
               const Icon = step.icon;
-              const complete = index < activeStep;
-              const current = index === activeStep;
+              const complete = !cancelledOrder && index < activeStep;
+              const current = !cancelledOrder && index === activeStep;
               return (
                 <li key={step.key} className="relative flex gap-3">
                   {index < STEPS.length - 1 && (
                     <span
                       className={`absolute right-4 top-9 h-[calc(100%+12px)] w-0.5 ${
-                        index < activeStep ? "bg-emerald-500" : "bg-slate-200"
+                        !cancelledOrder && index < activeStep ? "bg-emerald-500" : "bg-slate-200"
                       }`}
                       aria-hidden="true"
                     />
@@ -464,7 +486,7 @@ function TrackingDetailPage() {
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <b className={complete || current ? "text-[#4A3728]" : "text-slate-400"}>
-                        {index + 1}. {step.title}
+                        {index + 1}. {step.label}
                       </b>
                       {current && (
                         <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
