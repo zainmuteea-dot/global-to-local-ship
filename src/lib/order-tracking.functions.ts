@@ -1,5 +1,7 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
 
 const trackingInput = z.object({
   code: z.string().trim().min(3).max(80),
@@ -15,13 +17,44 @@ export type TrackedOrder = {
   updatedAt: string;
 };
 
+// تتبع الزوار يمر عبر track_order(text,text) الآمنة التي تشترط كود التتبع وآخر 9 أرقام من الهاتف
+// وتعيد أعمدة محدودة فقط؛ جدول orders لا يمنح anon أي قراءة مباشرة، لذا يكفي مفتاح publishable هنا.
+function createTrackingClient(): SupabaseClient<Database> {
+  const url = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+  const key =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ||
+    process.env["SUPABASE_ANON_KEY"];
+  if (!url || !key) throw new Error("tracking client is not configured");
+
+  const isOpaqueKey = key.startsWith("sb_publishable_");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(
+          typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+        );
+        if (init?.headers) {
+          new Headers(init.headers).forEach((value, name) => headers.set(name, value));
+        }
+        // مفاتيح sb_publishable_ ليست JWT، فلا تُرسل كترويسة Bearer.
+        if (isOpaqueKey && headers.get("Authorization") === `Bearer ${key}`) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+}
+
 export const findTrackedOrder = createServerFn({ method: "POST" })
   .inputValidator((data) => trackingInput.parse(data))
   .handler(async ({ data }): Promise<TrackedOrder | null> => {
     try {
-      const { getSupabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const supabaseAdmin = await getSupabaseAdmin();
-      const { data: rows, error } = await supabaseAdmin.rpc("track_order", {
+      const { data: rows, error } = await createTrackingClient().rpc("track_order", {
         _code: data.code,
         _phone: data.phone,
       });
