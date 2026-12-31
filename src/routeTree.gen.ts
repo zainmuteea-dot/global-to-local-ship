@@ -71,6 +71,7 @@ import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
 import { Route as AdminRoutesRouteImport } from './routes/admin/routes'
 import { Route as AdminSheinSyncRouteImport } from './routes/admin/shein-sync'
 import { Route as ApiSheinPriceRouteImport } from './routes/api/shein-price'
+import { Route as OffersIndexRouteImport } from './routes/offers/index'
 import { Route as OffersSlugRouteImport } from './routes/offers/$slug'
 import { Route as ProductsManageRouteImport } from './routes/products/manage'
 import { Route as TrackIndexRouteImport } from './routes/track/index'
@@ -389,6 +390,11 @@ const ApiSheinPriceRoute = ApiSheinPriceRouteImport.update({
   path: '/api/shein-price',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OffersIndexRoute = OffersIndexRouteImport.update({
+  id: '/offers/',
+  path: '/offers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OffersSlugRoute = OffersSlugRouteImport.update({
   id: '/offers/$slug',
   path: '/offers/$slug',
@@ -491,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/offers/$slug': typeof OffersSlugRoute
   '/products/manage': typeof ProductsManageRoute
   '/track/$trackingCode': typeof TrackTrackingCodeRoute
+  '/offers/': typeof OffersIndexRoute
   '/track/': typeof TrackIndexRoute
   '/admin/logos/$slug': typeof AdminLogosSlugRoute
   '/api/public/shein-price': typeof ApiPublicSheinPriceRoute
@@ -562,6 +569,7 @@ export interface FileRoutesByTo {
   '/offers/$slug': typeof OffersSlugRoute
   '/products/manage': typeof ProductsManageRoute
   '/track/$trackingCode': typeof TrackTrackingCodeRoute
+  '/offers': typeof OffersIndexRoute
   '/track': typeof TrackIndexRoute
   '/admin/logos/$slug': typeof AdminLogosSlugRoute
   '/api/public/shein-price': typeof ApiPublicSheinPriceRoute
@@ -634,6 +642,7 @@ export interface FileRoutesById {
   '/offers/$slug': typeof OffersSlugRoute
   '/products/manage': typeof ProductsManageRoute
   '/track/$trackingCode': typeof TrackTrackingCodeRoute
+  '/offers/': typeof OffersIndexRoute
   '/track/': typeof TrackIndexRoute
   '/admin/logos/$slug': typeof AdminLogosSlugRoute
   '/api/public/shein-price': typeof ApiPublicSheinPriceRoute
@@ -707,6 +716,7 @@ export interface FileRouteTypes {
     | '/offers/$slug'
     | '/products/manage'
     | '/track/$trackingCode'
+    | '/offers/'
     | '/track/'
     | '/admin/logos/$slug'
     | '/api/public/shein-price'
@@ -778,6 +788,7 @@ export interface FileRouteTypes {
     | '/offers/$slug'
     | '/products/manage'
     | '/track/$trackingCode'
+    | '/offers'
     | '/track'
     | '/admin/logos/$slug'
     | '/api/public/shein-price'
@@ -849,6 +860,7 @@ export interface FileRouteTypes {
     | '/offers/$slug'
     | '/products/manage'
     | '/track/$trackingCode'
+    | '/offers/'
     | '/track/'
     | '/admin/logos/$slug'
     | '/api/public/shein-price'
@@ -911,6 +923,7 @@ export interface RootRouteChildren {
   ApiSheinPriceRoute: typeof ApiSheinPriceRoute
   OffersSlugRoute: typeof OffersSlugRoute
   TrackTrackingCodeRoute: typeof TrackTrackingCodeRoute
+  OffersIndexRoute: typeof OffersIndexRoute
   TrackIndexRoute: typeof TrackIndexRoute
   ApiPublicSheinPriceRoute: typeof ApiPublicSheinPriceRoute
 }
@@ -1351,6 +1364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSheinPriceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/offers/': {
+      id: '/offers/'
+      path: '/offers'
+      fullPath: '/offers/'
+      preLoaderRoute: typeof OffersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offers/$slug': {
       id: '/offers/$slug'
       path: '/offers/$slug'
@@ -1501,6 +1521,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSheinPriceRoute: ApiSheinPriceRoute,
   OffersSlugRoute: OffersSlugRoute,
   TrackTrackingCodeRoute: TrackTrackingCodeRoute,
+  OffersIndexRoute: OffersIndexRoute,
   TrackIndexRoute: TrackIndexRoute,
   ApiPublicSheinPriceRoute: ApiPublicSheinPriceRoute,
 }

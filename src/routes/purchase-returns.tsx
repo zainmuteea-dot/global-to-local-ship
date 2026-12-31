@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { AdminRouteGuard } from "@/components/admin/AdminRouteGuard";
 import {
   RotateCcw,
   AlertTriangle,
@@ -33,7 +34,11 @@ export const Route = createFileRoute("/purchase-returns")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: PurchaseReturnsPage,
+  component: () => (
+    <AdminRouteGuard redirectTo="/purchase-returns">
+      <PurchaseReturnsPage />
+    </AdminRouteGuard>
+  ),
 });
 
 type Store = "AliExpress" | "SHEIN" | "Amazon" | "Trendyol" | "TEMU";
@@ -299,6 +304,13 @@ function PurchaseReturnsPage() {
       className="min-h-screen bg-gradient-to-br from-[#F8FAFC] via-[#F0F7FF] to-[#FFF9F5] text-slate-800 p-4 md:p-8"
     >
       <div className="max-w-7xl mx-auto space-y-6">
+        <div
+          role="note"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-900"
+        >
+          أداة متابعة تجريبية: المطالبات في هذه الصفحة تُحفظ في متصفحك فقط ولا ترتبط بقاعدة
+          البيانات، فاستخدمها للمتابعة الداخلية ولا تعتمد عليها كسجل رسمي.
+        </div>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white/90 p-6 rounded-2xl border border-blue-100 shadow-sm">
           <div className="flex items-center gap-4">
             <Link
