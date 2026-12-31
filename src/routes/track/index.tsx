@@ -247,7 +247,7 @@ export function TrackPage() {
           id: tracked.trackingCode,
           orderNumber: tracked.trackingCode || "بدون رقم تتبع",
           intlTrackingNumber: tracked.trackingCode,
-          customerName: "عميل السوق الشامل",
+          customerName: tracked.customerName || "عميل السوق الشامل",
           customerPhone: tracked.customerPhone || rawPhone,
           customerCity: "اليمن",
           customerAddress: "",
@@ -329,6 +329,7 @@ export function TrackPage() {
               ? {
                   ...prev,
                   status: fresh.status as OrderStatus,
+                  ...(fresh.customerName ? { customerName: fresh.customerName } : {}),
                   ...(fresh.updatedAt ? { updatedAt: fresh.updatedAt } : {}),
                 }
               : prev,

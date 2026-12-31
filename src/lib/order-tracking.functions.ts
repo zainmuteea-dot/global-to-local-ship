@@ -12,9 +12,21 @@ export type TrackedOrder = {
   trackingCode: string;
   status: string;
   customerPhone: string;
+  customerName: string | null;
   productName: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+type TrackOrderRow = {
+  tracking_code: string;
+  status: string;
+  customer_phone: string;
+  product_name: string | null;
+  created_at: string;
+  updated_at: string;
+  // عمود الهجرة الجديدة؛ يبقى undefined حتى تُطبَّق على قاعدة الإنتاج.
+  customer_name?: string | null;
 };
 
 // تتبع الزوار يمر عبر track_order(text,text) الآمنة التي تشترط كود التتبع وآخر 9 أرقام من الهاتف
@@ -60,13 +72,14 @@ export const findTrackedOrder = createServerFn({ method: "POST" })
       });
 
       if (error) throw error;
-      const order = rows?.[0];
+      const order = rows?.[0] as TrackOrderRow | undefined;
       if (!order) return null;
 
       return {
         trackingCode: order.tracking_code,
         status: order.status,
         customerPhone: order.customer_phone,
+        customerName: order.customer_name?.trim() || null,
         productName: order.product_name,
         createdAt: order.created_at,
         updatedAt: order.updated_at,
