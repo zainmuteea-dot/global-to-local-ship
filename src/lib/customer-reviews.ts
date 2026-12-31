@@ -25,6 +25,9 @@ export type PublicReview = Pick<
   "id" | "display_name" | "city" | "rating" | "quote" | "created_at"
 >;
 
+export const PUBLISHED_REVIEWS_KEY = "customer-reviews-published";
+export const ADMIN_REVIEWS_KEY = "admin-customer-reviews";
+
 export async function loadPublishedReviews(): Promise<PublicReview[]> {
   const { data, error } = await appDatabase
     .from("customer_reviews")
@@ -34,6 +37,42 @@ export async function loadPublishedReviews(): Promise<PublicReview[]> {
     .limit(9);
   if (error) throw error;
   return (data ?? []) as PublicReview[];
+}
+
+export async function loadReviewsForModeration(): Promise<CustomerReview[]> {
+  const { data, error } = await appDatabase
+    .from("customer_reviews")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message || "تعذّر تحميل التقييمات.");
+  return (data ?? []) as CustomerReview[];
+}
+
+export async function setCustomerReviewPublished(
+  id: string,
+  isPublished: boolean,
+): Promise<CustomerReview> {
+  const { data, error } = await appDatabase
+    .from("customer_reviews")
+    .update({ is_published: isPublished })
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+  if (error) throw new Error(error.message || "تعذّر تحديث حالة التقييم.");
+  if (!data) throw new Error("لم يُعثر على التقييم أو ليست لديك صلاحية تعديله.");
+  return data as CustomerReview;
+}
+
+export async function deleteCustomerReview(id: string): Promise<void> {
+  const { data, error } = await appDatabase
+    .from("customer_reviews")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(error.message || "تعذّر حذف التقييم.");
+  if (!data || data.length === 0) {
+    throw new Error("لم يُحذف التقييم؛ ربما حُذف مسبقًا أو ليست لديك صلاحية الحذف.");
+  }
 }
 
 export async function loadMyReview(userId: string): Promise<CustomerReview | null> {

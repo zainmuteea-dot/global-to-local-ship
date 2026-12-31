@@ -5,6 +5,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   PackageSearch,
+  Star,
   Store,
   Truck,
   UserCog,
@@ -60,6 +61,12 @@ const SECTIONS = [
     icon: PackageSearch,
     title: "إدارة بطاقات العروض",
     text: "إضافة بطاقات العروض وتعديل أسمائها وأيقوناتها أو حذفها.",
+  },
+  {
+    href: "/admin/reviews",
+    icon: Star,
+    title: "مراجعة التقييمات",
+    text: "اعتماد تقييمات العملاء لنشرها في الصفحة الرئيسية أو إلغاء نشرها أو حذفها.",
   },
   {
     href: "/payments",

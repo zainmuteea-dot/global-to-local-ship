@@ -2,12 +2,13 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import useSWR from "swr";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  PUBLISHED_REVIEWS_KEY,
   loadMyReview,
   loadPublishedReviews,
   submitCustomerReview,
 } from "@/lib/customer-reviews";
 
-const REVIEWS_KEY = "customer-reviews-published";
+const REVIEWS_KEY = PUBLISHED_REVIEWS_KEY;
 
 const dottedBackground: CSSProperties = {
   backgroundColor: "#0f2a5a",
