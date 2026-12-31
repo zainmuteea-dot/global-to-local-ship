@@ -17,10 +17,20 @@ import {
   Check,
   LayoutDashboard,
   XCircle,
+  CreditCard,
+  Package,
+  PackageCheck,
+  ShoppingBag,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findTrackedOrder, type TrackedOrder } from "@/lib/order-tracking.functions";
-import { getOrderStatusLabel, isCancelledStatus } from "@/lib/order-status";
+import {
+  ORDER_STATUS_STEPS,
+  normalizeOrderStatus,
+  orderStatusIndex,
+  orderStatusLabel,
+  type OrderStatusKey,
+} from "@/lib/order-status";
 
 export type OrderStatus =
   | "new"
@@ -52,6 +62,29 @@ export interface OrderItem {
   createdAt: string;
   updatedAt?: string;
 }
+
+// الأسماء والترتيب تأتي من المصدر الموحد ORDER_STATUS_STEPS؛ هنا وصف وأيقونة كل مرحلة فقط.
+const STEP_META: Record<OrderStatusKey, { desc: string; icon: typeof CheckCircle2 }> = {
+  new: { desc: "تم تسجيل الطلب وتدقيق الروابط والكميات بنجاح", icon: Package },
+  accepted: { desc: "تم قبول الطلب والموافقة على متابعة إجراءات الشراء", icon: CheckCircle2 },
+  pricing: { desc: "جاري حساب التكلفة والعملات لتحديد السعر النهائي", icon: DollarSign },
+  priced_waiting_pay: { desc: "تم تسعير الطلب وهو بانتظار تأكيد الدفع", icon: CreditCard },
+  purchased: { desc: "تم إتمام عملية الدفع والشراء من المتجر الأصلي", icon: ShoppingBag },
+  processing: { desc: "جاري تجهيز الشحنة وتغليفها في المستودع", icon: Building },
+  international_ship: {
+    desc: "الشحنة على متن رحلة الشحن الدولي متجهة إلى الجمهورية اليمنية",
+    icon: Plane,
+  },
+  shipped: { desc: "تم شحن الطرد وتسليمه لشركة الشحن الدولي", icon: PackageCheck },
+  local_warehouse: {
+    desc: "وصلت الشحنة واجتازت التخليص الجمركي وجاري الفرز في المستودع المحلي",
+    icon: MapPin,
+  },
+  out_for_delivery: { desc: "الشحنة حالياً مع مندوب التوصيل في طريقها لعنوان العميل", icon: Truck },
+  delivered: { desc: "تم استلام الشحنة من قبل العميل بنجاح", icon: Sparkles },
+};
+
+const trackingSteps = ORDER_STATUS_STEPS.map((step) => ({ ...step, ...STEP_META[step.key] }));
 
 // رقم الهاتف لا يُقرأ من الرابط (حتى لا يترك أثراً في السجلات أو المشاركات)، ونزيل أي نسخة قديمة منه.
 function clearPhoneFromUrl(): void {
@@ -162,121 +195,6 @@ export function TrackPage() {
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
-
-  // المراحل السبع المعتمدة لمسار تتبع العميل
-  const trackingSteps = [
-    {
-      id: "step-1",
-      title: "استلام الطلب والاعتماد",
-      desc: "تم تسجيل الطلب وتدقيق الروابط والكميات بنجاح",
-      icon: CheckCircle2,
-      targetStatus: "new" as OrderStatus,
-      activeStatuses: [
-        "new",
-        "accepted",
-        "confirmed",
-        "pending",
-        "awaiting_review",
-        "reviewing",
-        "pricing",
-        "priced_waiting_pay",
-        "payment_review",
-        "purchased",
-        "processing",
-        "international_ship",
-        "shipped",
-        "local_warehouse",
-        "out_for_delivery",
-        "delivered",
-      ],
-      currentIf: [
-        "new",
-        "accepted",
-        "confirmed",
-        "pending",
-        "awaiting_review",
-        "reviewing",
-        "pricing",
-        "payment_review",
-      ],
-    },
-    {
-      id: "step-2",
-      title: "الشراء من المتجر الدولي",
-      desc: "تم إتمام عملية الدفع والشراء من المتجر الأصلي",
-      icon: DollarSign,
-      targetStatus: "purchased" as OrderStatus,
-      activeStatuses: [
-        "purchased",
-        "processing",
-        "international_ship",
-        "shipped",
-        "local_warehouse",
-        "out_for_delivery",
-        "delivered",
-      ],
-      currentIf: ["purchased", "processing"],
-    },
-    {
-      id: "step-3",
-      title: "وصول المستودع الدولي",
-      desc: "وصلت الشحنة إلى مستودعنا في أمريكا / الصين / تركيا وتجهيز التغليف",
-      icon: Building,
-      targetStatus: "international_ship" as OrderStatus,
-      activeStatuses: [
-        "warehouse_china",
-        "international_warehouse",
-        "international_ship",
-        "shipped",
-        "local_warehouse",
-        "out_for_delivery",
-        "delivered",
-      ],
-      currentIf: ["international_ship", "warehouse_china", "international_warehouse"],
-    },
-    {
-      id: "step-4",
-      title: "الشحن الدولي (جوي / بحري)",
-      desc: "الشحنة على متن رحلة الشحن الدولي متجهة إلى الجمهورية اليمنية",
-      icon: Plane,
-      targetStatus: "shipped" as OrderStatus,
-      activeStatuses: [
-        "shipped",
-        "international_transit",
-        "local_warehouse",
-        "out_for_delivery",
-        "delivered",
-      ],
-      currentIf: ["shipped", "international_transit"],
-    },
-    {
-      id: "step-5",
-      title: "الوصول لليمن والفرز المحلي",
-      desc: "وصلت الشحنة واجتازت التخليص الجمركي وجاري الفرز في المستودع المحلي",
-      icon: MapPin,
-      targetStatus: "local_warehouse" as OrderStatus,
-      activeStatuses: ["local_warehouse", "customs_local", "out_for_delivery", "delivered"],
-      currentIf: ["local_warehouse", "customs_local"],
-    },
-    {
-      id: "step-6",
-      title: "خروج الشحنة مع المندوب للتوصيل",
-      desc: "الشحنة حالياً مع مندوب التوصيل في طريقها لعنوان العميل",
-      icon: Truck,
-      targetStatus: "out_for_delivery" as OrderStatus,
-      activeStatuses: ["out_for_delivery", "delivered"],
-      currentIf: ["out_for_delivery"],
-    },
-    {
-      id: "step-7",
-      title: "تم التسليم بنجاح",
-      desc: "تم استلام الشحنة من قبل العميل بنجاح وسداد الرصيد",
-      icon: Sparkles,
-      targetStatus: "delivered" as OrderStatus,
-      activeStatuses: ["delivered"],
-      currentIf: ["delivered"],
-    },
-  ];
 
   // لا نبحث إلا عند إدخال كود تتبع ورقم هاتف يمني معًا، ونُظهر سجلًا مطابقًا واحدًا فقط.
   const handleSearch = useCallback(
@@ -428,17 +346,8 @@ export function TrackPage() {
     };
   }, [activeTrackingCode, searchContext]);
 
-  const isStepActive = (step: (typeof trackingSteps)[0], currentStatus?: OrderStatus) => {
-    if (!currentStatus) return false;
-    return step.activeStatuses.includes(currentStatus);
-  };
-
-  const isStepCurrent = (step: (typeof trackingSteps)[0], currentStatus?: OrderStatus) => {
-    if (!currentStatus) return false;
-    return step.currentIf.includes(currentStatus);
-  };
-
-  const cancelledOrder = Boolean(order && isCancelledStatus(order.status));
+  const cancelledOrder = Boolean(order && normalizeOrderStatus(order.status) === "cancelled");
+  const activeStepIndex = order && !cancelledOrder ? orderStatusIndex(order.status) : -1;
 
   return (
     <div
@@ -695,7 +604,7 @@ export function TrackPage() {
                       cancelledOrder ? "from-rose-600 to-red-700" : "from-[#FF7A00] to-[#EA580C]"
                     }`}
                   >
-                    {getOrderStatusLabel(order.status)}
+                    {orderStatusLabel(order.status)}
                   </span>
                 </div>
 
@@ -755,7 +664,7 @@ export function TrackPage() {
                 </div>
               )}
 
-              {/* المسار العمودي للمراحل السبع */}
+              {/* المسار العمودي للمراحل الإحدى عشرة */}
               <div className="relative pr-2">
                 <div
                   className={`absolute right-[23px] top-4 bottom-4 w-1 -z-0 rounded-full ${
@@ -765,23 +674,23 @@ export function TrackPage() {
                   }`}
                 />
                 <div className="space-y-6 relative z-10">
-                  {trackingSteps.map((step) => {
-                    const active = !cancelledOrder && isStepActive(step, order.status);
-                    const current = !cancelledOrder && isStepCurrent(step, order.status);
+                  {trackingSteps.map((step, index) => {
+                    const complete = !cancelledOrder && index < activeStepIndex;
+                    const current = !cancelledOrder && index === activeStepIndex;
                     const StepIcon = step.icon;
 
                     return (
                       <div
-                        key={step.id}
+                        key={step.key}
                         className={`flex items-start gap-4 transition-all duration-300 ${
-                          active ? "opacity-100" : "opacity-60"
+                          complete || current ? "opacity-100" : "opacity-60"
                         }`}
                       >
                         <div
                           className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all shadow-xs ${
                             current
                               ? "bg-gradient-to-br from-[#FF7A00] to-[#EA580C] border-white text-white shadow-lg shadow-orange-500/40 ring-4 ring-orange-200 scale-105"
-                              : active
+                              : complete
                                 ? "bg-gradient-to-br from-[#0F4C81] to-[#0284C7] border-white text-white"
                                 : "bg-white border-slate-300 text-slate-400"
                           }`}
@@ -795,19 +704,19 @@ export function TrackPage() {
                               className={`text-sm font-black ${
                                 current
                                   ? "text-[#EA580C]"
-                                  : active
+                                  : complete
                                     ? "text-[#0F4C81]"
                                     : "text-slate-700"
                               }`}
                             >
-                              {step.title}
+                              {step.label}
                             </h4>
                             {current && (
                               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-[#FF7A00] to-[#EA580C] text-white shadow-xs animate-pulse">
                                 المرحلة الحالية 📍
                               </span>
                             )}
-                            {active && !current && (
+                            {complete && (
                               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-0.5">
                                 ✓ تم الإنجاز
                               </span>
