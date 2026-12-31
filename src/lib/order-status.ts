@@ -1,57 +1,110 @@
-export const ORDER_STATUS_LABELS: Record<string, string> = {
-  new: "تم استلام الطلب",
-  جديد: "تم استلام الطلب",
-  pending: "قيد المراجعة",
-  awaiting_review: "قيد المراجعة",
-  reviewing: "قيد المراجعة",
-  "قيد المراجعة": "قيد المراجعة",
-  accepted: "طلب معتمد",
-  confirmed: "طلب مؤكد",
-  pricing: "قيد التسعير",
-  "قيد التسعير": "قيد التسعير",
-  priced_waiting_pay: "بانتظار الدفع",
-  "بانتظار الدفع": "بانتظار الدفع",
-  payment_review: "التدقيق المالي والدفع",
-  "تدقيق مالي": "التدقيق المالي والدفع",
-  purchased: "تم الشراء من المتجر",
-  "تم الشراء": "تم الشراء من المتجر",
-  "قيد الشراء والتجهيز": "قيد التجهيز والتغليف",
-  processing: "قيد التجهيز والتغليف",
-  warehouse_china: "وصل المستودع الدولي",
-  international_warehouse: "وصل المستودع الدولي",
-  "المستودع الدولي": "وصل المستودع الدولي",
-  international_ship: "الشحن الدولي",
-  international_transit: "الشحن الدولي",
-  "شحن دولي": "الشحن الدولي",
-  shipped: "تم الشحن الدولي",
-  "الفرز والتوصيل": "الفرز والتوصيل",
-  customs_local: "الجمارك والفرز المحلي",
-  local_warehouse: "وصل المستودع المحلي في اليمن",
-  out_for_delivery: "جاري التوصيل مع المندوب",
-  delivered: "تم التسليم",
-  "تم التسليم": "تم التسليم",
-  rejected: "مرفوض",
-  cancelled: "ملغي",
-  canceled: "ملغي",
-  ملغي: "ملغي",
-  ملغى: "ملغي",
+// المصدر الموحد لحالات الطلب: الأسماء والترتيب وربط القيم القديمة.
+// نفس الملف حرفيًا في مستودعين:
+//   - souq-al-shamel-mobile: src/lib/order-status.ts (صفحة تتبع الشحنة للعميل)
+//   - global-to-local-ship:  src/lib/order-status.ts (أزرار حالات الطلب في لوحة الإدارة)
+// أي تعديل هنا يُنسخ كما هو للمستودع الآخر، واختبار order-status.test.ts يثبّت الأسماء والترتيب.
+// القيمة المحفوظة في orders.status هي المفتاح الإنجليزي (key). القيم القديمة لا تُعدَّل في القاعدة،
+// بل تُقرأ عبر LEGACY_ORDER_STATUS.
+
+export const ORDER_STATUS_STEPS = [
+  { key: "new", label: "تم استلام الطلب" },
+  { key: "accepted", label: "تم قبول الطلب" },
+  { key: "pricing", label: "جارِ التسعير" },
+  { key: "priced_waiting_pay", label: "بانتظار الدفع" },
+  { key: "purchased", label: "تم الشراء" },
+  { key: "processing", label: "قيد التجهيز" },
+  { key: "international_ship", label: "شحن دولي" },
+  { key: "shipped", label: "تم الشحن" },
+  { key: "local_warehouse", label: "وصل المستودع المحلي" },
+  { key: "out_for_delivery", label: "خرج للتوصيل" },
+  { key: "delivered", label: "تم التسليم" },
+] as const;
+
+export type OrderStatusKey = (typeof ORDER_STATUS_STEPS)[number]["key"];
+export type OrderStatusValue = OrderStatusKey | "cancelled";
+
+export const CANCELLED_ORDER_STATUS = { key: "cancelled", label: "ملغي" } as const;
+
+/** قيم قديمة محفوظة في القاعدة (أسماء عربية سابقة ورموز مراحل قديمة) ← الحالة الجديدة. */
+export const LEGACY_ORDER_STATUS: Readonly<Record<string, OrderStatusValue>> = {
+  جديد: "new",
+  pending: "new",
+  awaiting_review: "new",
+  "استلام الطلب والتدقيق": "new",
+  "استلام الطلب والاعتماد": "new",
+  "بانتظار التأكيد": "new",
+  confirmed: "accepted",
+  "تم التأكيد": "accepted",
+  "طلب معتمد ومؤكد": "accepted",
+  reviewing: "pricing",
+  "قيد المراجعة": "pricing",
+  "جارٍ التسعير": "pricing",
+  "جاري التسعير": "pricing",
+  "جار التسعير": "pricing",
+  "قيد التسعير": "pricing",
+  payment_review: "priced_waiting_pay",
+  awaiting_payment: "priced_waiting_pay",
+  unpaid: "priced_waiting_pay",
+  "غير مدفوع": "priced_waiting_pay",
+  "تدقيق مالي": "priced_waiting_pay",
+  "التدقيق المالي والدفع": "priced_waiting_pay",
+  "تم الشراء من المتجر": "purchased",
+  "قيد الشراء": "purchased",
+  "قيد الشراء والتجهيز": "purchased",
+  "الشراء من المتجر الدولي": "purchased",
+  preparing: "processing",
+  warehouse_china: "processing",
+  international_warehouse: "processing",
+  "المستودع الدولي": "processing",
+  "مستودع الصين": "processing",
+  "وصول المستودع الدولي": "processing",
+  "وصول مستودع التجميع الدولي": "processing",
+  "قيد التجهيز والتغليف": "processing",
+  international_transit: "international_ship",
+  "الشحن الدولي في الترانزيت": "international_ship",
+  customs_local: "local_warehouse",
+  "الفرز والتوصيل": "local_warehouse",
+  "الجمارك والفرز بالمستودع المحلي": "local_warehouse",
+  "بالمستودع المحلي باليمن": "local_warehouse",
+  "جاري التوصيل مع المندوب": "out_for_delivery",
+  "جارٍ التوصيل مع المندوب": "out_for_delivery",
+  completed: "delivered",
+  مكتمل: "delivered",
+  "تم التسليم بنجاح": "delivered",
+  "تم التسليم للعميل بنجاح": "delivered",
+  canceled: "cancelled",
+  ملغي: "cancelled",
+  ملغى: "cancelled",
 };
 
-const CANCELLED_STATUSES = new Set(["cancelled", "canceled", "ملغي", "ملغى"]);
+const LOOKUP: ReadonlyMap<string, OrderStatusValue> = new Map<string, OrderStatusValue>([
+  ...ORDER_STATUS_STEPS.flatMap((s) => [
+    [s.key, s.key] as [string, OrderStatusValue],
+    [s.label, s.key] as [string, OrderStatusValue],
+  ]),
+  [CANCELLED_ORDER_STATUS.key, "cancelled"],
+  ...Object.entries(LEGACY_ORDER_STATUS).map(
+    ([k, v]) => [k.toLowerCase(), v] as [string, OrderStatusValue],
+  ),
+]);
 
-const UNKNOWN_STATUS_LABEL = "قيد المتابعة";
-
-export function normalizeOrderStatus(raw: string | null | undefined): string {
-  return (raw ?? "").trim().toLowerCase();
+/** يحوّل أي قيمة محفوظة (جديدة أو قديمة) إلى مفتاح الحالة، أو null إن كانت غير معروفة. */
+export function normalizeOrderStatus(raw: unknown): OrderStatusValue | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  return LOOKUP.get(s) ?? LOOKUP.get(s.toLowerCase()) ?? null;
 }
 
-export function isCancelledStatus(raw: string | null | undefined): boolean {
-  return CANCELLED_STATUSES.has(normalizeOrderStatus(raw));
-}
-
-/** يترجم أي حالة قادمة من قاعدة البيانات إلى تسمية عربية، ولا يعرض القيمة الخام للعميل. */
-export function getOrderStatusLabel(raw: string | null | undefined): string {
+/** ترتيب الحالة في الخطوات (0..10)، أو -1 إن كانت ملغاة أو غير معروفة. */
+export function orderStatusIndex(raw: unknown): number {
   const key = normalizeOrderStatus(raw);
-  if (isCancelledStatus(key)) return "ملغي";
-  return ORDER_STATUS_LABELS[key] ?? UNKNOWN_STATUS_LABEL;
+  return key && key !== "cancelled" ? ORDER_STATUS_STEPS.findIndex((s) => s.key === key) : -1;
+}
+
+/** الاسم المعروض للحالة؛ يرجع النص الأصلي إن كانت القيمة غير معروفة. */
+export function orderStatusLabel(raw: unknown): string {
+  const key = normalizeOrderStatus(raw);
+  if (key === "cancelled") return CANCELLED_ORDER_STATUS.label;
+  const step = ORDER_STATUS_STEPS.find((s) => s.key === key);
+  return step?.label ?? String(raw ?? "").trim();
 }
