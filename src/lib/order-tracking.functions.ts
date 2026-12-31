@@ -63,7 +63,7 @@ function createTrackingClient(): SupabaseClient<Database> {
 }
 
 export const findTrackedOrder = createServerFn({ method: "POST" })
-  .inputValidator((data) => trackingInput.parse(data))
+  .validator((data) => trackingInput.parse(data))
   .handler(async ({ data }): Promise<TrackedOrder | null> => {
     try {
       const { data: rows, error } = await createTrackingClient().rpc("track_order", {

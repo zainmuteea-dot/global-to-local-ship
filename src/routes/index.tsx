@@ -427,7 +427,7 @@ export const QuickSidebar: React.FC<{
             </a>
 
             <a
-              href="/orders"
+              href="/admin-clients"
               className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-sky-100 hover:bg-sky-900/60 transition"
             >
               <div className="flex items-center gap-2.5">

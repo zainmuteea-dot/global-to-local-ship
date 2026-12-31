@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { MerchantOrder, MerchantStorePrivate } from "@/lib/merchant-marketplace";
+import type { FinanceLedger } from "@/lib/finance-vouchers";
+import type { CustomerReview, CustomerReviewInsert } from "@/lib/customer-reviews";
 
 // Contracts from the checked-in migrations; keep generated types untouched.
 type TickerRow = {
@@ -17,6 +19,7 @@ type AppDatabase = Omit<Database, "public"> & {
   public: Omit<Database["public"], "Tables" | "Functions"> & {
     Tables: Database["public"]["Tables"] & {
       merchant_orders: Table<MerchantOrder>;
+      customer_reviews: Table<CustomerReview, CustomerReviewInsert>;
       site_ticker_messages: Table<TickerRow, Partial<TickerRow> & Pick<TickerRow, "message">>;
     };
     Functions: Database["public"]["Functions"] & {
@@ -25,6 +28,12 @@ type AppDatabase = Omit<Database, "public"> & {
         Returns: string;
       };
       merchant_get_my_store: { Args: Record<string, never>; Returns: MerchantStorePrivate[] };
+      finance_ledger: { Args: Record<string, never>; Returns: FinanceLedger };
+      finance_create_voucher: {
+        Args: { _fund_id: string; _voucher_type: string; _amount: number; _currency: string; _party: string };
+        Returns: unknown;
+      };
+      finance_delete_voucher: { Args: { _voucher_id: string }; Returns: boolean };
     };
   };
 };

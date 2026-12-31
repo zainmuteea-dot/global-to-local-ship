@@ -58,10 +58,15 @@ import {
   normalizeOrderStatus,
   type OrderStatusKey,
 } from "@/lib/order-status";
-import type { Tables } from "@/integrations/supabase/types";
-import { computeFundBalances, FUND_OPTIONS, fundLabel } from "@/lib/finance-vouchers";
-
-type VoucherRow = Tables<"finance_vouchers">;
+import { appDatabase } from "@/lib/app-database";
+import {
+  computeFundBalances,
+  normalizeCurrency,
+  pickFundForLedger,
+  type FinanceFund,
+  type FinanceLedger,
+  type FinanceVoucher,
+} from "@/lib/finance-vouchers";
 function AdminRouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error);
 
@@ -409,14 +414,15 @@ export default function AdminOperationsPage() {
   const [voucherType, setVoucherType] = useState<"receipt" | "payment">("receipt");
   const [voucherAmount, setVoucherAmount] = useState("");
   const [voucherCurrency, setVoucherCurrency] = useState("SAR");
-  const [voucherFund, setVoucherFund] = useState("kuraimi");
+  const [voucherFund, setVoucherFund] = useState("");
   const [voucherParty, setVoucherParty] = useState("");
   const [voucherSaving, setVoucherSaving] = useState(false);
   const [voucherNotice, setVoucherNotice] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
-  const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
+  const [funds, setFunds] = useState<FinanceFund[]>([]);
+  const [vouchers, setVouchers] = useState<FinanceVoucher[]>([]);
   const [vouchersError, setVouchersError] = useState("");
   const [deletingVoucherId, setDeletingVoucherId] = useState<string | null>(null);
 
@@ -478,40 +484,37 @@ export default function AdminOperationsPage() {
     }
   };
 
-  const fetchVouchers = async () => {
-    const { data, error } = await supabase
-      .from("finance_vouchers")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(1000);
+  const fetchLedger = async () => {
+    const { data, error } = await appDatabase.rpc("finance_ledger");
     if (error) {
-      console.error("تعذر تحميل السندات:", error);
+      console.error("تعذر تحميل دفتر المالية:", error);
       setVouchersError("تعذّر تحميل السندات المالية. تأكد أن حسابك يملك صلاحية المالية.");
       return;
     }
+    const ledger = (data ?? {}) as Partial<FinanceLedger>;
     setVouchersError("");
-    setVouchers(data ?? []);
+    setFunds(Array.isArray(ledger.funds) ? ledger.funds : []);
+    setVouchers(Array.isArray(ledger.vouchers) ? ledger.vouchers : []);
   };
 
   useEffect(() => {
-    void fetchVouchers();
-    const channel = supabase
-      .channel("admin_finance_vouchers")
-      .on("postgres_changes", { event: "*", schema: "public", table: "finance_vouchers" }, () => {
-        void fetchVouchers();
-      })
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    void fetchLedger();
+    // funds/vouchers مقفلة على service_role بعد Block B1، فلا يصلهما Realtime؛ نعيد القراءة دوريًا.
+    const timer = window.setInterval(() => {
+      void fetchLedger();
+    }, 30_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const fundBalances = useMemo(() => computeFundBalances(vouchers), [vouchers]);
 
   const openVoucherModal = (type: "receipt" | "payment") => {
+    const firstFund = voucherFund ? funds.find((fund) => fund.id === voucherFund) ?? funds[0] : funds[0];
     setVoucherType(type);
     setVoucherAmount("");
     setVoucherParty("");
+    setVoucherFund(firstFund?.id ?? "");
+    if (firstFund?.currency) setVoucherCurrency(normalizeCurrency(firstFund.currency));
     setVoucherNotice(null);
     setIsVoucherModalOpen(true);
   };
@@ -522,34 +525,34 @@ export default function AdminOperationsPage() {
       setVoucherNotice({ type: "error", message: "أدخل مبلغاً صحيحاً أكبر من صفر." });
       return;
     }
+    if (!voucherFund) {
+      setVoucherNotice({ type: "error", message: "اختر الصندوق أو البنك أولاً." });
+      return;
+    }
     setVoucherSaving(true);
     setVoucherNotice(null);
     try {
-      const { data: authData } = await supabase.auth.getUser();
-      const userId = authData.user?.id;
-      if (!userId) throw new Error("انتهت الجلسة، سجّل الدخول من جديد.");
-      const { error } = await supabase.from("finance_vouchers").insert({
-        voucher_type: voucherType,
-        amount: Math.round(amount * 100) / 100,
-        currency: voucherCurrency,
-        fund: voucherFund,
-        party: voucherParty.trim().slice(0, 200),
-        source: "manual",
-        created_by: userId,
+      const { error } = await appDatabase.rpc("finance_create_voucher", {
+        _fund_id: voucherFund,
+        _voucher_type: voucherType,
+        _amount: Math.round(amount * 100) / 100,
+        _currency: voucherCurrency,
+        _party: voucherParty.trim().slice(0, 200),
       });
       if (error) throw error;
+      const fundName = funds.find((fund) => fund.id === voucherFund)?.name ?? "الصندوق المحدد";
       setIsVoucherModalOpen(false);
       setVoucherNotice({
         type: "success",
-        message: `تم حفظ ${voucherType === "receipt" ? "سند القبض" : "سند الصرف"} بمبلغ ${amount.toLocaleString("en-US")} ${voucherCurrency} وترحيله إلى ${fundLabel(voucherFund)}.`,
+        message: `تم حفظ ${voucherType === "receipt" ? "سند القبض" : "سند الصرف"} بمبلغ ${amount.toLocaleString("en-US")} ${voucherCurrency} وترحيله إلى ${fundName}.`,
       });
-      void fetchVouchers();
+      void fetchLedger();
     } catch (error) {
       console.error("تعذر حفظ السند:", error);
       setVoucherNotice({
         type: "error",
         message:
-          error instanceof Error && error.message.includes("الجلسة")
+          error instanceof Error && error.message
             ? error.message
             : "تعذّر حفظ السند. تأكد أن حسابك يملك صلاحية إدارة المالية ثم حاول مجدداً.",
       });
@@ -558,23 +561,25 @@ export default function AdminOperationsPage() {
     }
   };
 
-  const deleteVoucher = async (voucher: VoucherRow) => {
-    if (!window.confirm(`حذف السند بم��لغ ${voucher.amount} ${voucher.currency} نهائياً؟`)) return;
+  const deleteVoucher = async (voucher: FinanceVoucher) => {
+    if (!window.confirm(`حذف السند بمبلغ ${voucher.amount} ${voucher.currency} نهائياً؟`)) return;
     setDeletingVoucherId(voucher.id);
-    const { data, error } = await supabase
-      .from("finance_vouchers")
-      .delete()
-      .eq("id", voucher.id)
-      .select("id")
-      .maybeSingle();
+    const { data, error } = await appDatabase.rpc("finance_delete_voucher", {
+      _voucher_id: voucher.id,
+    });
     setDeletingVoucherId(null);
     if (error || !data) {
-      setVoucherNotice({ type: "error", message: "تعذّر حذف السند. الحذف متاح للمشرف العام فقط." });
-      setVouchersError("تعذّر حذف السند. الحذف متاح للمشرف العام فقط.");
+      const message = error?.message
+        ? error.message
+        : "تعذّر حذف السند. الحذف متاح للمشرف العام فقط.";
+      setVoucherNotice({ type: "error", message });
+      setVouchersError(message);
       return;
     }
+    setVouchersError("");
     setVouchers((prev) => prev.filter((v) => v.id !== voucher.id));
   };
+
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -823,32 +828,32 @@ export default function AdminOperationsPage() {
     receiptWindow.document.close();
 
     setPosNotice("جارٍ تسجيل المبلغ في الصندوق النقدي…");
-    const { data: authData } = await supabase.auth.getUser();
-    const userId = authData.user?.id;
-    if (!userId) {
-      setPosNotice("طُبع الإيصال، لكن لم يُسجَّل المبلغ لأن الجلسة منتهية. سجّل الدخول من جديد.");
+    const cashFund = pickFundForLedger(funds, "YER");
+    if (!cashFund) {
+      setPosNotice(
+        "طُبع الإيصال، لكن لا يوجد صندوق نقدي بالريال اليمني في جدول المحافظ. جهّز الصندوق أولًا.",
+      );
       return;
     }
-    const { error } = await supabase.from("finance_vouchers").insert({
-      voucher_type: "receipt",
-      amount: total,
-      currency: "YER",
-      fund: "cash",
-      party: "كاشير POS",
-      description: `${posItemName.trim().slice(0, 200)} × ${qty}`,
-      source: "pos",
-      created_by: userId,
+    const { error } = await appDatabase.rpc("finance_create_voucher", {
+      _fund_id: cashFund.id,
+      _voucher_type: "receipt",
+      _amount: total,
+      _currency: "YER",
+      _party: `كاشير POS — ${posItemName.trim().slice(0, 160)} × ${qty}`,
     });
     if (error) {
       console.error("تعذر تسجيل بيع POS:", error);
       setPosNotice("طُبع الإيصال، لكن تعذّر تسجيل المبلغ بالقاعدة. تحقق من صلاحية المالية.");
       return;
     }
-    setPosNotice(`تم طباعة الإيصال وتسجيل ${total.toLocaleString("en-US")} YER في الصندوق النقدي.`);
+    setPosNotice(
+      `تم طباعة الإيصال وتسجيل ${total.toLocaleString("en-US")} YER في ${cashFund.name}.`,
+    );
     setPosItemName("");
     setPosQuantity("1");
     setPosUnitPrice("");
-    void fetchVouchers();
+    void fetchLedger();
   };
 
   useEffect(() => {
@@ -942,7 +947,7 @@ export default function AdminOperationsPage() {
     }
   };
 
-  // تحديث الطلبات والعملاء من قاعدة البيانات، مع استماع للتغييرات وفحص احتياطي دوري.
+  // تحديث الطلبات والعملاء من قاعدة البيانات، مع استماع للتغييرات وفحص ��حتياطي دوري.
   useEffect(() => {
     fetchOrdersFromDatabase();
     void fetchRegisteredCustomerCount();
@@ -1650,7 +1655,7 @@ export default function AdminOperationsPage() {
           <div className="xl:col-span-2 rounded-2xl border border-sky-100 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-black text-[#0A2540]">حركة المبيعات والمشتريات — آخر 7 أيام</h2>
+                <h2 className="font-black text-[#0A2540]">حركة المبيعا�� والمشتريات — آخر 7 أيام</h2>
                 <p className="mt-1 text-[11px] text-slate-500">
                   عرض توضيحي فقط؛ لا يمثل بيانات فعلية.
                 </p>
@@ -2158,15 +2163,19 @@ export default function AdminOperationsPage() {
               </p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              {FUND_OPTIONS.map((fund) => {
-                const balances = fundBalances[fund.value] ?? {};
+              {funds.length === 0 ? (
+                <p className="col-span-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-500">
+                  لا توجد محافظ مسجّلة في جدول المحافظ بعد.
+                </p>
+              ) : funds.map((fund) => {
+                const balances = fundBalances[fund.id] ?? {};
                 const entries = Object.entries(balances).filter(([, v]) => v !== 0);
                 return (
                   <div
-                    key={fund.value}
+                    key={fund.id}
                     className="bg-white p-5 rounded-2xl border border-sky-100 shadow-xs"
                   >
-                    <span className="text-xs font-bold text-slate-500">{fund.label}</span>
+                    <span className="text-xs font-bold text-slate-500">{fund.name}</span>
                     <div className="mt-2 space-y-1">
                       {entries.length === 0 ? (
                         <div className="text-xl font-black font-mono text-[#0F4C81]">0 YER</div>
@@ -2244,12 +2253,12 @@ export default function AdminOperationsPage() {
                       <div className="min-w-0">
                         <p className="font-bold text-[#0A2540]">
                           {voucher.voucher_type === "receipt" ? "سند قبض" : "سند صرف"} •{" "}
-                          {fundLabel(voucher.fund)}
-                          {voucher.source === "pos" ? " • كاشير POS" : ""}
+                          {voucher.fund_name ?? "بدون صندوق"}
+                          {voucher.source === "auto" ? " • تلقائي" : ""}
+                          {voucher.voucher_number ? ` • #${voucher.voucher_number}` : ""}
                         </p>
                         <p className="mt-0.5 text-slate-500">
-                          {voucher.party || "بدون اسم"}
-                          {voucher.description ? ` — ${voucher.description}` : ""} •{" "}
+                          {voucher.description || "بدون وصف"} •{" "}
                           {new Date(voucher.created_at).toLocaleString("en-US")}
                         </p>
                       </div>
@@ -2488,13 +2497,22 @@ export default function AdminOperationsPage() {
                   <label className="block font-bold text-slate-600 mb-1">الصندوق / البنك:</label>
                   <select
                     value={voucherFund}
-                    onChange={(e) => setVoucherFund(e.target.value)}
+                    onChange={(e) => {
+                      const nextFundId = e.target.value;
+                      setVoucherFund(nextFundId);
+                      const selectedFund = funds.find((fund) => fund.id === nextFundId);
+                      if (selectedFund?.currency) {
+                        setVoucherCurrency(normalizeCurrency(selectedFund.currency));
+                      }
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold outline-none"
                   >
-                    <option value="kuraimi">مصرف الكريمي</option>
-                    <option value="najm">شبكة النجم</option>
-                    <option value="onecash">ون كاش OneCash</option>
-                    <option value="cash">الصندوق النقدي</option>
+                    {funds.length === 0 && <option value="">لا توجد محافظ</option>}
+                    {funds.map((fund) => (
+                      <option key={fund.id} value={fund.id}>
+                        {fund.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
