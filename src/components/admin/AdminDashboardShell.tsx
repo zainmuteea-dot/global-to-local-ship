@@ -293,7 +293,7 @@ export function AdminDashboardShell({
         <div className="flex min-h-[112px] items-center justify-between border-b border-sky-100 px-4 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <img
-              src="/al-shameel-shopping-logo.jpeg"
+              src="/al-shamel-logo.jpeg"
               alt="AL SHAMEEL SHOPPING — السوق الشامل"
               className="size-[68px] shrink-0 rounded-2xl bg-white object-contain p-1 shadow-sm"
             />
@@ -413,7 +413,7 @@ export function AdminDashboardShell({
             <LogOut className="size-[18px]" aria-hidden="true" />
             {logoutLoading ? "جارٍ تسجيل الخروج…" : "تسجيل الخروج"}
           </button>
-          <div className="px-4 pt-3 text-[11px] text-slate-400">السوق الشامل © 2026</div>
+          <div className="px-4 pt-3 text-[11px] text-slate-400">السوق الشامل © {new Date().getFullYear()}</div>
         </div>
       </aside>
 

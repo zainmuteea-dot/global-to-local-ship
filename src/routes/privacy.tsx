@@ -149,7 +149,7 @@ function PrivacyPage() {
             <span className="privacy-contact-symbol"><Mail size={16} /></span>
             <span className="privacy-contact-copy"><small>البريد الإلكتروني</small><b dir="ltr">support@alshamel.ye</b></span>
           </a>
-          <a className="privacy-contact-row" href="https://wa.me/967773370041" target="_blank" rel="noreferrer">
+          <a className="privacy-contact-row" href="https://wa.me/967772399744" target="_blank" rel="noreferrer">
             <span className="privacy-contact-symbol"><Phone size={16} /></span>
             <span className="privacy-contact-copy"><small>الواتساب</small><b dir="ltr">+967 773 370 041</b></span>
           </a>

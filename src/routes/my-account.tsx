@@ -967,7 +967,7 @@ export const MyAccountPage: React.FC<MyAccountProps> = ({
                   تواصل مع فريق خدمة عملاء السوق الشامل عبر واتساب أو البريد الإلكتروني:
                 </p>
                 <a
-                  href="https://wa.me/967773370041"
+                  href="https://wa.me/967772399744"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="مراسلة خدمة العملاء عبر واتساب على الرقم +967 773 370 041"
@@ -1124,7 +1124,7 @@ export const MyAccountPage: React.FC<MyAccountProps> = ({
                     · واتساب:{" "}
                     <a
                       className="font-bold text-sky-700 underline"
-                      href="https://wa.me/967773370041"
+                      href="https://wa.me/967772399744"
                       target="_blank"
                       rel="noopener noreferrer"
                       dir="ltr"

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
@@ -53,6 +53,12 @@ export const Route = createFileRoute("/pay")({
   validateSearch: (s: Record<string, unknown>) => ({
     order: typeof s["order"] === "string" ? (s["order"] as string) : "",
   }),
+  // لا تُفتح صفحة الدفع دون رقم طلب: تحويل إلى «حسابي» حيث تظهر الطلبات وأزرار الدفع.
+  beforeLoad: ({ search }) => {
+    if (!search.order || !search.order.trim()) {
+      throw redirect({ to: "/my-account", replace: true });
+    }
+  },
 });
 
 /* ===================== Styles ===================== */

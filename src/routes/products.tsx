@@ -436,7 +436,7 @@ const DEFAULT_STOREFRONT_ANNOUNCEMENTS = [
     id: "def-ann-4",
     message: "فريق الدعم وخدمة العملاء جاهز للإجابة على استفساراتكم عبر واتساب",
     badge: "دعم متواصل",
-    href: "https://wa.me/967773370041",
+    href: "https://wa.me/967772399744",
   },
 ];
 
@@ -756,7 +756,7 @@ function CustomerStorefront() {
           </nav>
           <div className="pr-topbar-actions">
             <CustomerNotificationBell variant="storefront" />
-            <a className="pr-whatsapp-link" href="https://wa.me/967773370041" target="_blank" rel="noopener noreferrer">
+            <a className="pr-whatsapp-link" href="https://wa.me/967772399744" target="_blank" rel="noopener noreferrer">
               <MessageCircle size={15} aria-hidden="true" /><span>واتساب</span>
             </a>
             <Link to="/cart" className="pr-cart-link" aria-label={`سلة المشتريات، ${cartCount} عنصر`}>
@@ -906,7 +906,7 @@ function CustomerStorefront() {
       <footer className="pr-footer">
         <div className="pr-footer-inner">
           <div className="pr-footer-brand-row"><img src="/al-shamel-logo.jpeg" alt="السوق الشامل" width={72} height={54} loading="lazy" /><div><strong>السوق الشامل</strong><span>تسوق عالمي أسهل، من مكان واحد</span></div></div>
-          <div className="pr-footer-actions"><a href="https://wa.me/967773370041" target="_blank" rel="noopener noreferrer"><MessageCircle size={15} aria-hidden="true" /> تواصل واتساب</a><a href="tel:+967773370041"><span aria-hidden="true">☎</span> اتصل بنا</a></div>
+          <div className="pr-footer-actions"><a href="https://wa.me/967772399744" target="_blank" rel="noopener noreferrer"><MessageCircle size={15} aria-hidden="true" /> تواصل واتساب</a><a href="tel:+967772399744"><span aria-hidden="true">☎</span> اتصل بنا</a></div>
           <nav className="pr-footer-links" aria-label="روابط مهمة"><Link to="/terms">الشروط</Link><Link to="/privacy">الخصوصية</Link><Link to="/about">عن السوق</Link><Link to="/cart">السلة</Link></nav>
         </div>
       </footer>
@@ -1358,7 +1358,7 @@ export const ProductsPage: React.FC<ProductsRouteProps> = ({
       `▪️ طريقة الدفع المختارة: ${paymentMethod}\n\nيرجى تأكيد الحساب للتحويل والمباشرة بالطلب. شكراً!`;
 
     const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/967773370041?text=${encoded}`, "_blank");
+    window.open(`https://wa.me/967772399744?text=${encoded}`, "_blank");
   };
 
   return (
