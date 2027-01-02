@@ -34,6 +34,7 @@ export default function ReviewsBest() {
   } = useSWR(REVIEWS_KEY, loadPublishedReviews, {
     revalidateOnFocus: true,
     dedupingInterval: 30_000,
+    shouldRetryOnError: false,
   });
 
   const [userId, setUserId] = useState<string | null>(null);
@@ -95,6 +96,10 @@ export default function ReviewsBest() {
       setSaving(false);
     }
   };
+
+  // Hide the whole section instead of showing an error while reviews cannot load
+  // (for example before the customer_reviews migration runs in production).
+  if (reviewsError) return null;
 
   return (
     <>

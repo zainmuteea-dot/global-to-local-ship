@@ -277,13 +277,15 @@ function PricesPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate({ to: "/admin" })}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-xs font-bold cursor-pointer"
-            >
-              <ArrowRight className="size-4" />
-              <span>العودة للإدارة</span>
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => navigate({ to: "/admin" })}
+                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+              >
+                <ArrowRight className="size-4" />
+                <span>العودة للإدارة</span>
+              </button>
+            )}
             <div className="h-6 w-px bg-slate-200" />
             <div>
               <h1 className="text-base font-black text-slate-900 flex items-center gap-2">

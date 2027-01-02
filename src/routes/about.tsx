@@ -91,7 +91,7 @@ function AboutPage() {
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <a
-              href="https://wa.me/967773370041"
+              href="https://wa.me/967772399744"
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-12 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"

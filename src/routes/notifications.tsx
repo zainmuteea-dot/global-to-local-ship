@@ -2244,7 +2244,7 @@ function AdminNotificationsPage({ userId }: { userId: string }) {
         )}
 
         <footer className="border-t border-white/10 py-4 text-center text-[10px] text-white/30">
-          السوق الشامل © 2026 - مركز الإشعارات
+          السوق الشامل © {new Date().getFullYear()} - مركز الإشعارات
         </footer>
       </div>
       </div>

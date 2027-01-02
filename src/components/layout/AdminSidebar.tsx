@@ -72,7 +72,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
           </Suspense>
         </div>
         <div className="p-3 border-t border-slate-800/80 bg-[#06101f] text-center text-[10px] font-bold text-sky-400/90 tracking-wide">
-          السوق الشامل © 2026 • إصدار النظام V2.8
+          السوق الشامل © {new Date().getFullYear()} • إصدار النظام V2.8
         </div>
       </aside>
     </>

@@ -9,7 +9,6 @@ import {
   Loader2,
   AlertCircle,
   Sparkles,
-  ShoppingBag,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { appDatabase } from "@/lib/app-database";
@@ -139,7 +138,7 @@ const AlShamelLogo: React.FC<{ size?: number }> = ({ size = 64 }) => (
 );
 
 /* رقم واتساب الإدارة بصيغة دولية دون علامة +. تأكد من الرقم قبل النشر. */
-const ADMIN_WHATSAPP_NUMBER = "967773370041";
+const ADMIN_WHATSAPP_NUMBER = "967772399744";
 
 /**
  * يحوّل رقم الهاتف اليمني المحلي إلى صيغة E.164 المطلوبة من Supabase.
@@ -682,16 +681,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* طلب بدون تسجيل حساب */}
-        <div className="pt-1 flex items-center justify-center text-xs">
-          <a
-            href="/new-order"
-            className="hover:underline text-[#0F4C81] font-bold flex items-center gap-1.5 bg-sky-50/70 px-3 py-1.5 rounded-xl border border-sky-200/50"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-orange-500" />
-            <span>طلب منتج بدون تسجيل حساب (/new-order)</span>
-          </a>
-        </div>
+        {/* رابط «طلب منتج بدون تسجيل حساب» أُزيل مؤقتًا: /new-order يتطلب تسجيل الدخول، وطلب الزوار غير مفعّل. */}
       </div>
 
       <div className="mt-6 text-center text-xs text-slate-500 font-medium">

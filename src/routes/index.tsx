@@ -469,7 +469,10 @@ export function HomePage() {
     // أبقِ حالة تسجيل الدخول متزامنة عند الدخول أو الخروج دون إعادة تحميل الصفحة.
     void supabase.auth.getUser().then(({ data, error }) => {
       if (!alive) return;
-      if (error) console.error("تعذر قراءة جلسة المستخدم:", error);
+      // الزائر غير المسجّل ليس لديه جلسة أصلًا (AuthSessionMissingError)، فلا نسجّل ذلك كخطأ.
+      if (error && error.name !== "AuthSessionMissingError") {
+        console.error("تعذر قراءة جلسة المستخدم:", error);
+      }
       setUser(data?.user ?? null);
       setAuthResolved(true);
     });
@@ -1087,7 +1090,7 @@ export function HomePage() {
           وسيطكم المعتمد للشراء والاستيراد من كافة المتاجر العالمية
         </p>
         <p className="mt-1 text-[11px] text-sky-400/80">
-          جميع الحقوق محفوظة © 2026 — AL SHAMEL SHOPPING
+          جميع الحقوق محفوظة © {new Date().getFullYear()} — AL SHAMEL SHOPPING
         </p>
         <div className="mt-4 flex items-center justify-center gap-3">
           <a
